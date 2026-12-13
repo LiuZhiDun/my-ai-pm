@@ -56,7 +56,7 @@ The common failure of ignoring rule 0: jumping straight into code and skipping d
     - Every error message states what happened, why, and how to fix it.
 13. Versioning at release
     - Change the version only when releasing.
-    - Update `CHANGELOG` and active document headers in the same release commit.
+    - Update the change's `07-release/CHANGELOG.md` and active document headers in the same release commit.
 14. Data format changes
     - Bump `schemaVersion`, ship a migration, and take a backup.
     - Migration failure is fail-closed: never leave a half-written state on disk.
