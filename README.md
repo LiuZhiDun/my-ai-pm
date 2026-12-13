@@ -25,6 +25,15 @@ bash gates/all.sh             # repository self-check, must be green
 bash bin/lifecycle.sh status  # current stage; prints the start command when idle
 ```
 
+## Installing into DeepSeek Harness
+
+```bash
+bash scripts/install-dsh-skills.sh                              # auto-detect the DSH user skills root
+bash scripts/install-dsh-skills.sh --target /path/to/skills     # explicit target
+```
+
+Copies each skill into `<dshHome>/skills/<name>/SKILL.md` and appends this repository as the suite location, so DSH lists the skills in every session. Re-running is safe.
+
 ## Layout
 
 ```text
@@ -32,6 +41,7 @@ bash bin/lifecycle.sh status  # current stage; prints the start command when idl
 ├── AGENTS.md            # hard rules for agents (read first)
 ├── CONTRIBUTING.md      # how to add or change a stage skill
 ├── bin/lifecycle.sh     # status / next / start / check / advance
+├── scripts/             # install helpers
 ├── docs/
 │   ├── LIFECYCLE.md     # nine-stage contract: inputs, artifacts, gates
 │   └── ATTRIBUTION.md   # external sources and licenses
