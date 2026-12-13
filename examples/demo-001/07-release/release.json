@@ -1,0 +1,16 @@
+{
+  "version": "0.1.0",
+  "date": "2026-12-20",
+  "bump": "minor",
+  "canary": {
+    "percent": 5,
+    "duration": "10m",
+    "metric": "http_5xx_rate",
+    "threshold": "0.01"
+  },
+  "rollback": {
+    "trigger": "http_5xx_rate > 0.05 for 10 minutes",
+    "action": "disable the scheduler and redeploy the previous release",
+    "owner": "on-call platform engineer"
+  }
+}

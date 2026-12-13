@@ -1,0 +1,161 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+# Lifecycle state machine: status / next / start / check / advance
+# Usage: bash bin/lifecycle.sh <command> [change-id]
+set -uo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+CHANGES="$ROOT/changes"
+PHASES=(01-discover 02-design 03-plan 04-build 05-review 06-test 07-release 08-operate 09-retro)
+
+die() { printf 'ERROR: %s\n' "$1" >&2; exit 2; }
+
+latest_change() {
+  local d
+  d=$(ls -1dt "$CHANGES"/*/ 2>/dev/null | head -1)
+  [ -n "$d" ] && basename "$d"
+}
+
+phase_index() {
+  local i
+  for i in "${!PHASES[@]}"; do
+    if [ "${PHASES[$i]}" = "$1" ]; then echo $((i + 1)); return; fi
+  done
+  echo 0
+}
+
+read_phase() {
+  sed -n 's/.*"phase"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$CHANGES/$1/state.json" | head -1
+}
+
+resolve_change() {
+  local id="${1:-}"
+  if [ -z "$id" ]; then id=$(latest_change); fi
+  if [ -z "$id" ]; then die "no change in progress; run: bash bin/lifecycle.sh start <id>"; fi
+  if [ ! -f "$CHANGES/$id/state.json" ]; then die "changes/$id/state.json not found"; fi
+  printf '%s' "$id"
+}
+
+current_phase() {
+  local id="$1" phase n
+  phase=$(read_phase "$id")
+  n=$(phase_index "$phase")
+  if [ "$n" -eq 0 ]; then die "changes/$id/state.json has invalid phase: ${phase:-empty}"; fi
+  printf '%s' "$phase"
+}
+
+# Artifact directories for later phases than the recorded one mean the state is stale.
+check_stale() {
+  local id="$1" phase="$2" n m
+  n=$(phase_index "$phase")
+  for ((m = n + 1; m <= ${#PHASES[@]}; m++)); do
+    if [ -d "$CHANGES/$id/${PHASES[$((m - 1))]}" ]; then
+      printf 'STALE_STATE change=%s phase=%s later phase dir %s exists; fix state or artifacts first\n' "$id" "$phase" "${PHASES[$((m - 1))]}"
+      return 1
+    fi
+  done
+  return 0
+}
+
+cmd_status() {
+  local id phase
+  id=$(latest_change)
+  if [ -z "$id" ]; then
+    echo "NO_CHANGE"
+    echo "start: bash bin/lifecycle.sh start $(date +%F)-my-change"
+    return 0
+  fi
+  phase=$(current_phase "$id")
+  echo "change: $id"
+  echo "phase:  $phase"
+  check_stale "$id" "$phase" || return 1
+  echo "next:   bash bin/lifecycle.sh next $id"
+}
+
+cmd_next() {
+  local id phase n
+  id=$(resolve_change "${1:-}")
+  phase=$(current_phase "$id")
+  check_stale "$id" "$phase" || return 1
+  n=$(phase_index "$phase")
+  echo "phase: $phase"
+  echo "skill: skills/$phase/SKILL.md"
+  if [ -n "$(ls "$ROOT/skills/$phase"/gates/check-*.sh 2>/dev/null)" ]; then
+    echo "check: bash bin/lifecycle.sh check $id"
+  fi
+  if [ "$n" -lt "${#PHASES[@]}" ]; then
+    echo "after: bash bin/lifecycle.sh advance $id"
+  fi
+}
+
+cmd_start() {
+  local id="${1:-}"
+  [ -n "$id" ] || die "usage: bash bin/lifecycle.sh start <id>"
+  printf '%s' "$id" | grep -qE '^[a-z0-9][a-z0-9-]*$' || die "id must use lowercase letters, digits and hyphens: $id"
+  if [ -e "$CHANGES/$id" ]; then die "changes/$id already exists"; fi
+  mkdir -p "$CHANGES/$id"
+  printf '{\n  "id": "%s",\n  "phase": "%s",\n  "updated": "%s"\n}\n' \
+    "$id" "${PHASES[0]}" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$CHANGES/$id/state.json"
+  echo "created changes/$id (phase ${PHASES[0]})"
+  echo "next: bash bin/lifecycle.sh next $id"
+}
+
+run_gate() {
+  local id="$1" phase="$2" gate
+  gate=$(ls "$ROOT/skills/$phase"/gates/check-*.sh 2>/dev/null | head -1)
+  if [ -z "$gate" ]; then die "no check-*.sh under skills/$phase/gates/"; fi
+  bash "$gate" "$CHANGES/$id"
+}
+
+cmd_check() {
+  local id phase rc
+  id=$(resolve_change "${1:-}")
+  phase=$(current_phase "$id")
+  check_stale "$id" "$phase" || return 1
+  echo "check: $phase"
+  run_gate "$id" "$phase"
+  rc=$?
+  if [ "$rc" -eq 0 ]; then
+    echo "PASS $phase"
+  else
+    echo "FAIL $phase (exit $rc)"
+  fi
+  return "$rc"
+}
+
+cmd_advance() {
+  local id phase n next t
+  id=$(resolve_change "${1:-}")
+  phase=$(current_phase "$id")
+  check_stale "$id" "$phase" || return 1
+  if ! run_gate "$id" "$phase"; then
+    echo "gate failed, cannot advance: $phase" >&2
+    return 1
+  fi
+  n=$(phase_index "$phase")
+  if [ "$n" -ge "${#PHASES[@]}" ]; then
+    echo "already at last phase $phase; archive changes/$id manually after wrap-up"
+    return 0
+  fi
+  next="${PHASES[$n]}"
+  t=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+  sed -i "s/\"phase\"[[:space:]]*:[[:space:]]*\"[^\"]*\"/\"phase\": \"$next\"/" "$CHANGES/$id/state.json"
+  sed -i "s/\"updated\"[[:space:]]*:[[:space:]]*\"[^\"]*\"/\"updated\": \"$t\"/" "$CHANGES/$id/state.json"
+  echo "advanced: $phase -> $next"
+  echo "next: bash bin/lifecycle.sh next $id"
+}
+
+main() {
+  local cmd="${1:-}"
+  shift || true
+  case "$cmd" in
+    status) cmd_status ;;
+    next) cmd_next "${1:-}" ;;
+    start) cmd_start "${1:-}" ;;
+    check) cmd_check "${1:-}" ;;
+    advance) cmd_advance "${1:-}" ;;
+    *) echo "usage: bash bin/lifecycle.sh {status|next|start|check|advance} [change-id]" >&2; exit 2 ;;
+  esac
+}
+
+main "$@"

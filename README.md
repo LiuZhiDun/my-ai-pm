@@ -1,2 +1,82 @@
 # my-ai-pm
-my-ai-pm
+
+Turn the software lifecycle into **executable** skills and gates: an agent follows the skills, and `bash gates/all.sh` decides whether the work is actually done.
+
+Goal: anyone can clone this repo, follow the README, and carry a need from idea to a released, verified state.
+
+Skills follow the Agent Skills specification: https://agentskills.io/specification
+
+## Three layers
+
+| Layer | Location | Purpose |
+|---|---|---|
+| Capability | `skills/0N-*/SKILL.md` | how to do this stage |
+| State | `changes/<id>/state.json` | where you are |
+| Verification | `gates/`, `skills/0N-*/gates/` | whether it is done (`exit 0/1`) |
+
+## Quick start
+
+```bash
+git clone <this repo>
+cd my-ai-pm
+bash gates/all.sh             # repository self-check, must be green
+bash bin/lifecycle.sh status  # current stage; prints the start command when idle
+```
+
+## Layout
+
+```text
+.
+├── AGENTS.md            # hard rules for agents (read first)
+├── CONTRIBUTING.md      # how to add or change a stage skill
+├── bin/lifecycle.sh     # status / next / start / check / advance
+├── docs/
+│   ├── LIFECYCLE.md     # nine-stage contract: inputs, artifacts, gates
+│   └── ATTRIBUTION.md   # external sources and licenses
+├── examples/demo-001/   # synthetic run that passes all nine stage gates
+├── gates/               # repository-level checks
+└── skills/
+    ├── SUITE.md         # routing index and loading rules
+    ├── _shared/         # gate helpers
+    ├── _template/       # template for a new skill
+    └── 00..09           # stage skills
+```
+
+## Skills
+
+<!-- skills:start -->
+| Directory | Status | Purpose |
+|---|---|---|
+| [00-lifecycle](skills/00-lifecycle/) | draft | route: read state, report the stage, print one next command |
+| [01-discover](skills/01-discover/) | draft | turn a one-line idea into a testable problem statement |
+| [02-design](skills/02-design/) | draft | approach, alternatives, cross-cutting concerns and ADRs |
+| [03-plan](skills/03-plan/) | draft | split work into stories, milestones and estimates |
+| [04-build](skills/04-build/) | draft | commits, reproducible builds and dependency locks |
+| [05-review](skills/05-review/) | draft | review path, independence and risk levels |
+| [06-test](skills/06-test/) | draft | test levels, criteria, entry and exit rules |
+| [07-release](skills/07-release/) | draft | versioning, changelog, canary and rollback |
+| [08-operate](skills/08-operate/) | draft | SLOs, error-budget policy, alerts and incidents |
+| [09-retro](skills/09-retro/) | draft | retrospectives, action items and next-cycle input |
+<!-- skills:end -->
+
+## The nine stages
+
+Every stage's inputs, artifacts and gate conditions live in [docs/LIFECYCLE.md](docs/LIFECYCLE.md). All skills are `draft`: complete structure and runnable gates, but not yet exercised twice on real work.
+
+## Design principles
+
+1. A skill is an executable spec: trigger, input, steps, criteria, counter-examples and self-check are all required.
+2. Run before you trust: a skill becomes `active` only after two real runs; otherwise it stays `draft`.
+3. Gates over words: if it can be `exit 0/1`, do not write "please ensure".
+4. Record failures: `skills/_incidents/` holds symptom, root cause, fix and regression.
+5. Keep the repo small: skills, templates, scripts and a small demo only.
+6. Never fabricate: unverified things are marked `unverified`.
+7. Restrained copy: no marketing language, no emoji.
+
+## Continuous integration
+
+`.github/workflows/ci.yml` runs `bash gates/all.sh` on every push and pull request. A red run blocks release.
+
+## License
+
+MIT, see [LICENSE](LICENSE). External material is registered in [docs/ATTRIBUTION.md](docs/ATTRIBUTION.md).

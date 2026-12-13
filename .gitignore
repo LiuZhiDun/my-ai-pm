@@ -1,0 +1,6 @@
+# Change artifacts are local working state, not shared history.
+changes/*
+!changes/.gitkeep
+.tmp/
+*.tmp
+.DS_Store

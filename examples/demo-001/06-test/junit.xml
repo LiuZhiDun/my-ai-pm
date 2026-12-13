@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="demo-001" tests="4" failures="0" errors="0" skipped="0">
+  <testcase classname="reminder" name="older than delay is queued" time="0.012"/>
+  <testcase classname="reminder" name="younger than delay is ignored" time="0.009"/>
+  <testcase classname="reminder" name="review cancels the reminder" time="0.011"/>
+  <testcase classname="e2e" name="staging reminder" time="12.4"/>
+</testsuite>

@@ -1,0 +1,27 @@
+# Contributing
+
+How to add or change a stage skill in this repository.
+
+## Workflow
+
+1. Run `bash bin/lifecycle.sh status`. If a change is in progress, stay in the reported stage.
+2. Create a change when needed: `bash bin/lifecycle.sh start <id>`.
+3. Edit the skill, its gate and its demo artifacts together; do not change the contract in one file only.
+4. Run `bash gates/all.sh` and fix every failure.
+5. Commit only necessary files, with a message that says what changed and why.
+
+## Adding a skill
+
+1. Copy `skills/_template/SKILL.md` to `skills/<NN>-<name>/SKILL.md`.
+2. Set `name` to the directory name exactly, and write a specific `description`.
+3. Fill the seven sections: Trigger, Input, Steps, Criteria, Counter-examples, Self-check, Changelog.
+4. Add `gates/check-artifacts.sh`; it takes a change directory and exits 0 or 1.
+5. Add the skill to the README skills block; `gates/check-catalog.sh` enforces the match.
+6. Keep the skill `draft` until it has passed two real runs.
+
+## Style
+
+- English only in skills, docs and scripts; no emoji.
+- Prefer exit codes and specific error codes over prose instructions.
+- Keep a skill under 500 lines.
+- Record every failure that taught you something in `skills/_incidents/`.

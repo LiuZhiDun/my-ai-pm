@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+# 04-build gate: build record fields and commit id format.
+set -uo pipefail
+ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
+. "$ROOT/skills/_shared/gate-lib.sh"
+
+CH="${1:-}"
+[ -n "$CH" ] || { echo "usage: $0 <change-dir>" >&2; exit 2; }
+F="$CH/04-build/build.md"
+gl_file "$F" || gl_finish
+
+for k in commit lockfile "Build command" "release id"; do
+  gl_field "$F" "$k"
+done
+
+commit=$(sed -n 's/^- commit: *//p' "$F" | head -1)
+printf '%s' "$commit" | grep -qE '^([0-9a-f]{7,40}|HEAD)$' \
+  || gl_err E_COMMIT "commit must be a 7-40 char sha or HEAD: ${commit:-empty}"
+
+gl_finish
