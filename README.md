@@ -22,8 +22,19 @@ Skills follow the Agent Skills specification: https://agentskills.io/specificati
 git clone <this repo>
 cd my-ai-pm
 bash gates/all.sh             # repository self-check, must be green
+bash scripts/preflight.sh     # gates + clean tree + optional sync; Windows: powershell scripts/preflight.ps1 (or pwsh)
 bash bin/lifecycle.sh status  # current stage; prints the start command when idle
 ```
+
+## Preflight
+
+`scripts/preflight.sh` (Bash: Linux, macOS, WSL, Git Bash) and `scripts/preflight.ps1` (PowerShell 5.1+) are mirrors of each other. Both run the gates, require a clean working tree, and optionally compare the deployment copy:
+
+```bash
+PREFLIGHT_SYNC_TARGET=/path/to/deployed/checkout bash scripts/preflight.sh
+```
+
+When `PREFLIGHT_SYNC_TARGET` points at a git checkout, the script fails if its `HEAD` differs from this repository's `HEAD`; otherwise the sync check is skipped. A red preflight means the work is not done.
 
 ## Installing into DeepSeek Harness
 

@@ -7,7 +7,7 @@ How to add or change a stage skill in this repository.
 1. Run `bash bin/lifecycle.sh status`. If a change is in progress, stay in the reported stage.
 2. Create a change when needed: `bash bin/lifecycle.sh start <id>`.
 3. Edit the skill, its gate and its demo artifacts together; do not change the contract in one file only.
-4. Run `bash gates/all.sh` and fix every failure.
+4. Run `bash scripts/preflight.sh` (Windows: `powershell scripts/preflight.ps1`) and fix every failure.
 5. Commit only necessary files, with a message that says what changed and why.
 
 ## Adding a skill
