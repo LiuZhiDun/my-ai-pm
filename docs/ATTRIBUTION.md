@@ -18,3 +18,4 @@ External sources consulted for this repository, with license class. Short paraph
 If a new external link appears in any Markdown file, register it here first; `gates/check-open-source.sh` enforces this.
 
 | Own repository advisory page | https://github.com/LiuZhiDun/my-ai-pm/security/advisories/new | own repository | security reporting |
+| GitHub Actions badge (ci.yml) | https://github.com/LiuZhiDun/my-ai-pm/actions/workflows/ci.yml/badge.svg | own repository | CI status badge |

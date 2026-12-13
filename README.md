@@ -1,5 +1,7 @@
 # my-ai-pm
 
+[![gates](https://github.com/LiuZhiDun/my-ai-pm/actions/workflows/ci.yml/badge.svg)](https://github.com/LiuZhiDun/my-ai-pm/actions/workflows/ci.yml)
+
 Turn the software lifecycle into **executable** skills and gates: an agent follows the skills, and `bash gates/all.sh` decides whether the work is actually done.
 
 Goal: anyone can clone this repo, follow the README, and carry a need from idea to a released, verified state.
