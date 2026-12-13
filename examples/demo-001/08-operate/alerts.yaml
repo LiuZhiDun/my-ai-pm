@@ -1,6 +1,7 @@
-- name: reminder-delivery-latency
-  condition: p95 delivery latency > 2m for 10m
-  runbook: docs/runbooks/reminder-latency.md
-- name: reminder-cancel-failures
-  condition: cancellation errors > 5 in 10m
-  runbook: docs/runbooks/reminder-cancel.md
+alerts:
+  - name: reminder-delivery-latency
+    condition: p95 delivery latency > 2m for 10m
+    runbook: docs/runbooks/reminder-latency.md
+  - name: reminder-cancel-failures
+    condition: cancellation errors > 5 in 10m
+    runbook: docs/runbooks/reminder-cancel.md

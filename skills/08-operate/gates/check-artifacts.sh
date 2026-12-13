@@ -21,7 +21,7 @@ for k in freeze_threshold freeze_scope escalation review_date; do
   gl_field "$B" "$k"
 done
 
-alerts=$(grep -cE '^-[[:space:]]+name:' "$A")
+alerts=$(grep -cE '^[[:space:]]*-[[:space:]]+name:' "$A")
 runbooks=$(grep -c 'runbook:' "$A")
 [ "$alerts" -ge 1 ] || gl_err E_ALERT "alerts.yaml needs at least 1 alert"
 [ "$alerts" -eq "$runbooks" ] || gl_err E_ALERT "every alert needs a runbook (name=$alerts runbook=$runbooks)"
