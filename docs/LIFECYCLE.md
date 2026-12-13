@@ -29,14 +29,14 @@ bash bin/lifecycle.sh advance <id>     # gate must pass; then phase moves to the
 Rules:
 
 - `advance` runs the gate itself and refuses to move on when it fails.
-- `STALE_STATE` means a later stage directory exists while `state.json` points to an earlier stage; fix the state or the artifacts first.
+- `E_STALE` means a later stage directory exists while `state.json` points to an earlier stage; finish the recorded stage or remove the later-stage artifacts first.
 - A change reaches the last phase only through nine gate passes; archive `changes/<id>` manually afterwards.
 
 ## Error codes
 
 Each gate prints `FAIL [CODE] message` on stderr and exits 1:
 
-`E_FILE`, `E_SECTION`, `E_FIELD`, `E_EVIDENCE`, `E_EMPTY`, `E_TOO_BROAD`, `E_ALT`, `E_ADR`, `E_STORY`, `E_ESTIMATE`, `E_DATE`, `E_ADRREF`, `E_COMMIT`, `E_SELF_APPROVE`, `E_RISK`, `E_HIGH_RISK`, `E_VERDICT`, `E_TC`, `E_LEVEL`, `E_JUNIT`, `E_SEMVER`, `E_CANARY`, `E_ROLLBACK`, `E_CHANGELOG`, `E_SLO`, `E_BUDGET`, `E_ALERT`, `E_ACTION`, `E_TIMELINE`, `E_HANDOFF`.
+`E_FILE`, `E_SECTION`, `E_FIELD`, `E_EVIDENCE`, `E_EMPTY`, `E_TOO_BROAD`, `E_ALT`, `E_ADR`, `E_STORY`, `E_ESTIMATE`, `E_DATE`, `E_ADRREF`, `E_COMMIT`, `E_SELF_APPROVE`, `E_RISK`, `E_HIGH_RISK`, `E_VERDICT`, `E_TC`, `E_LEVEL`, `E_JUNIT`, `E_SEMVER`, `E_CANARY`, `E_ROLLBACK`, `E_CHANGELOG`, `E_SLO`, `E_BUDGET`, `E_ALERT`, `E_ACTION`, `E_TIMELINE`, `E_HANDOFF`, `E_STALE`, `E_GATE`, `E_DEMO`, `E_LICENSE`, `E_SPDX`, `E_SECRET`, `E_CRLF`, `E_SYNTAX`, `E_FRONTMATTER`, `E_NAME`, `E_DESC`, `E_TOO_LONG`, `E_SELFCHECK`, `E_STATUS`, `E_ATTRIBUTION`, `E_DRIFT`, `E_DOC`.
 
 ## Repository gates
 

@@ -1,6 +1,6 @@
 # Build record
 
-- commit: 9c1f2a4e5b6c7d8091a2b3c4d5e6f708192a3b4c
+- commit: HEAD
 - lockfile: none
 - Build command: `npm ci && npm run build`
 - release id: release-0.1.0

@@ -143,7 +143,7 @@ fi
 
 mk04() {
   d="$1"; mkdir -p "$d/04-build"
-  printf '%s\n' '# Build' '- commit: 0123456789abcdef0123456789abcdef01234567' '- lockfile: none' '- Build command: bash gates/all.sh' '- release id: test' > "$d/04-build/build.md"
+  printf '%s\n' '# Build' '- commit: HEAD' '- lockfile: none' '- Build command: bash gates/all.sh' '- release id: test' > "$d/04-build/build.md"
 }
 d="$tmp_all/04-ok"; mk04 "$d"
 gate 04-build "$d" >/dev/null 2>&1 && ok "04 plain build passes" || bad "04 plain build passes"
@@ -152,6 +152,12 @@ d="$tmp_all/04-short"; mk04 "$d"
 sed -i 's/- commit: .*/- commit: 0123456/' "$d/04-build/build.md"
 if out=$(gate 04-build "$d" 2>&1); then bad "04 commit needs 40 hex or HEAD"; else
   case "$out" in *E_COMMIT*) ok "04 commit needs 40 hex or HEAD" ;; *) bad "04 commit needs 40 hex or HEAD (wrong code: $out)" ;; esac
+fi
+
+d="$tmp_all/04-missing"; mk04 "$d"
+sed -i 's/- commit: HEAD/- commit: 0123456789abcdef0123456789abcdef01234567/' "$d/04-build/build.md"
+if out=$(gate 04-build "$d" 2>&1); then bad "04 commit must exist"; else
+  case "$out" in *E_COMMIT*) ok "04 commit must exist" ;; *) bad "04 commit must exist (wrong code: $out)" ;; esac
 fi
 
 d="$tmp_all/04-lock"; mk04 "$d"
