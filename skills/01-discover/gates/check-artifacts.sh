@@ -21,6 +21,9 @@ printf '%s\n' "$ev" | grep -q 'https\?://' || gl_err E_EVIDENCE "Evidence needs 
 ng=$(gl_section_body "$F" Non-goals)
 gl_nonempty "$ng" "Non-goals"
 
-grep -qiE 'all users|all scenarios|everyone' "$F" && gl_err E_TOO_BROAD "statement is too broad (all users / everyone)"
+for s in Customer Problem "Success criteria"; do
+  gl_section_body "$F" "$s" | grep -qiE 'all users|all scenarios|everyone' \
+    && gl_err E_TOO_BROAD "$s is too broad (all users / everyone)"
+done
 
 gl_finish

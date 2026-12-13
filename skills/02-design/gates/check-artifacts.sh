@@ -25,7 +25,10 @@ for a in "$D"/adr/*.md; do
   found=1
   grep -qE '^Status:[[:space:]]*(proposed|accepted|rejected|deprecated|superseded)' "$a" \
     || gl_err E_ADR "$a has a missing or invalid Status"
-  gl_nonempty "$(gl_section_body "$a" Consequences)" "$a Consequences"
+  for sec in Context Decision Consequences; do
+    body=$(gl_section_body "$a" "$sec")
+    [ -n "$(printf '%s' "$body" | tr -d '[:space:]')" ] || gl_err E_ADR "$a has an empty $sec section"
+  done
 done
 [ "$found" -eq 1 ] || gl_err E_ADR "missing ADR: $D/adr/NNN-*.md"
 

@@ -111,7 +111,7 @@ fi
 mk02() {
   d="$1"; mkdir -p "$d/02-design/adr"
   printf '%s\n' '# Design' '' '## Background and scope' 'b' '## Goals' 'g' '## Non-goals' 'n' '## Approach' 'a' '## Alternatives' '### Alt A' 'cost is high' '### Alt B' 'cost is low' '## Cross-cutting concerns' 'c' > "$d/02-design/design.md"
-  printf '%s\n' '# ADR-001' '' 'Status: accepted' '' '## Consequences' 'consequences here' > "$d/02-design/adr/001-x.md"
+  printf '%s\n' '# ADR-001' '' 'Status: accepted' '' '## Context' 'c' '## Decision' 'd' '## Consequences' 'consequences here' > "$d/02-design/adr/001-x.md"
 }
 d="$tmp_all/02-ok"; mk02 "$d"
 gate 02-design "$d" >/dev/null 2>&1 && ok "02 plain design passes" || bad "02 plain design passes"
@@ -130,7 +130,7 @@ mk03() {
   d="$1"; mkdir -p "$d/03-plan" "$d/02-design/adr"
   printf '%s\n' '# Stories' '' '### STORY-1 x' '- Acceptance: works' '- Estimate: 3d' '- ADR-001' > "$d/03-plan/stories.md"
   printf '%s\n' '# Milestones' '' '## M1 - 2026-12-20' '- ship it' > "$d/03-plan/milestones.md"
-  printf '%s\n' '# ADR-001' 'Status: accepted' '## Consequences' 'c' > "$d/02-design/adr/001-x.md"
+  printf '%s\n' '# ADR-001' 'Status: accepted' '## Context' 'c' '## Decision' 'd' '## Consequences' 'c' > "$d/02-design/adr/001-x.md"
 }
 d="$tmp_all/03-ok"; mk03 "$d"
 gate 03-plan "$d" >/dev/null 2>&1 && ok "03 plain plan passes" || bad "03 plain plan passes"
@@ -179,6 +179,43 @@ d="$tmp_all/09-actions"; mk09 "$d"
 sed -i 's/| fix it | lead | DONE |/DONE fix it (no table)/' "$d/09-retro/postmortem-001.md"
 if out=$(gate 09-retro "$d" 2>&1); then bad "09 action rows must be table rows"; else
   case "$out" in *E_ACTION*) ok "09 action rows must be table rows" ;; *) bad "09 action rows must be table rows (wrong code: $out)" ;; esac
+fi
+
+
+mk01() {
+  d="$1"; mkdir -p "$d/01-discover"
+  printf '%s\n' '# Problem statement' '' '## Customer' 'c' '## Problem' 'p' '## Existing alternatives' 'a' '## Differentiation' 'd' '## Evidence' '- https://example.com/issue/1' '## Success criteria' 's' '## Non-goals' 'n' > "$d/01-discover/problem-statement.md"
+}
+d="$tmp_all/01-ok"; mk01 "$d"
+gate 01-discover "$d" >/dev/null 2>&1 && ok "01 plain statement passes" || bad "01 plain statement passes"
+
+d="$tmp_all/01-ng"; mk01 "$d"
+sed -i 's/^n$/not for everyone: internal teams only/' "$d/01-discover/problem-statement.md"
+gate 01-discover "$d" >/dev/null 2>&1 && ok "01 too-broad scan ignores Non-goals" || bad "01 too-broad scan ignores Non-goals"
+
+d="$tmp_all/01-broad"; mk01 "$d"
+sed -i 's/^p$/this helps everyone/' "$d/01-discover/problem-statement.md"
+if out=$(gate 01-discover "$d" 2>&1); then bad "01 broad statement in Problem"; else
+  case "$out" in *E_TOO_BROAD*) ok "01 broad statement in Problem" ;; *) bad "01 broad statement in Problem (wrong code: $out)" ;; esac
+fi
+
+d="$tmp_all/02-nodecision"; mk02 "$d"
+printf '%s\n' '# ADR-001' '' 'Status: accepted' '' '## Context' 'c' '## Consequences' 'x' > "$d/02-design/adr/001-x.md"
+if out=$(gate 02-design "$d" 2>&1); then bad "02 ADR needs Decision section"; else
+  case "$out" in *E_ADR*) ok "02 ADR needs Decision section" ;; *) bad "02 ADR needs Decision section (wrong code: $out)" ;; esac
+fi
+
+d="$tmp_all/03-ghost"; mk03 "$d"
+sed -i 's/- ADR-001/- ADR-001\n- ADR-999/' "$d/03-plan/stories.md"
+printf '%s\n' '# ADR-001' 'Status: accepted' '## Context' 'c' '## Decision' 'not ADR 999 here: 999 appears in prose' '## Consequences' 'c' > "$d/02-design/adr/001-x.md"
+if out=$(gate 03-plan "$d" 2>&1); then bad "03 ADR ref must match a file"; else
+  case "$out" in *E_ADRREF*) ok "03 ADR ref must match a file" ;; *) bad "03 ADR ref must match a file (wrong code: $out)" ;; esac
+fi
+
+d="$tmp_all/05-changes"; mk05 "$d"
+sed -i 's/- Verdict: approved/- Verdict: changes-requested/' "$d/05-review/review.md"
+if out=$(gate 05-review "$d" 2>&1); then bad "05 changes-requested blocks advance"; else
+  case "$out" in *E_VERDICT*) ok "05 changes-requested blocks advance" ;; *) bad "05 changes-requested blocks advance (wrong code: $out)" ;; esac
 fi
 
 stale_id="zz-regression-$(date +%s)"

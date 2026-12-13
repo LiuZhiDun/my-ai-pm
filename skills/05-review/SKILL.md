@@ -24,7 +24,7 @@ metadata:
 2. Confirm the author is not the reviewer.
 3. Assign the risk level; high risk needs two reviewers.
 4. Record what was checked and what was assumed.
-5. Write the verdict: approved or changes requested.
+5. Write the verdict: `approved` advances to 06-test; `changes-requested` stays in 05 and the gate keeps failing until the findings are fixed and re-reviewed.
 
 ## Criteria
 
@@ -32,7 +32,7 @@ metadata:
 - Author differs from every reviewer in the comma-separated list (else `E_SELF_APPROVE`).
 - Risk is low, medium or high (else `E_RISK`).
 - High risk has at least two reviewers (else `E_HIGH_RISK`).
-- Verdict is approved or changes requested (else `E_VERDICT`).
+- Verdict is `approved` or `changes-requested`; only `approved` passes the gate (else `E_VERDICT`).
 
 ## Counter-examples
 

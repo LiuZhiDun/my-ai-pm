@@ -31,8 +31,13 @@ grep -qE '^(#+[[:space:]]*.*|- .*)[0-9]{4}-[0-9]{2}-[0-9]{2}' "$M" \
   || gl_err E_DATE "milestones.md needs a dated milestone line (## M1 - YYYY-MM-DD)"
 
 for ref in $(grep -oE 'ADR-[0-9]{3}' "$F" | sort -u); do
-  grep -rlq "$(printf '%s' "$ref" | sed 's/ADR-//')" "$D/../02-design/adr" 2>/dev/null \
-    || gl_err E_ADRREF "referenced $ref is not in 02-design/adr"
+  num=$(printf '%s' "$ref" | sed 's/ADR-//')
+  adr_dir="$D/../02-design/adr"
+  ok_ref=0
+  for cand in "$adr_dir/$num"-*.md "$adr_dir/0$num"-*.md; do
+    [ -e "$cand" ] && ok_ref=1 && break
+  done
+  [ "$ok_ref" -eq 1 ] || gl_err E_ADRREF "referenced $ref has no 02-design/adr/$num-*.md (or 0$num-*.md)"
 done
 
 gl_finish

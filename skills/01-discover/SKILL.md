@@ -34,7 +34,7 @@ metadata:
 - `01-discover/problem-statement.md` has the sections Customer, Problem, Existing alternatives, Differentiation, Evidence, Success criteria, Non-goals.
 - Evidence contains at least one `http(s)` link (else `E_EVIDENCE`).
 - Non-goals is non-empty (else `E_EMPTY`).
-- The file never says "all users" or "everyone" (else `E_TOO_BROAD`).
+- Customer, Problem and Success criteria never say "all users" / "all scenarios" / "everyone" (else `E_TOO_BROAD`); wording inside Non-goals is exempt.
 
 ## Counter-examples
 

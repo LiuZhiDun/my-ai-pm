@@ -33,7 +33,8 @@ fi
 
 verdict=$(sed -n 's/^- Verdict: *//p' "$F" | head -1)
 case "$verdict" in
-  approved|changes-requested) ;;
+  approved) ;;
+  changes-requested) gl_err E_VERDICT "verdict is changes-requested: fix the findings and re-review before advancing" ;;
   *) gl_err E_VERDICT "verdict must be approved|changes-requested: ${verdict:-empty}" ;;
 esac
 
