@@ -9,3 +9,4 @@
 
 - Build run 12 times, identical output hash.
 - Dependency audit has no high findings.
+- Example stack (Node.js); the build record contract itself is stack-neutral.

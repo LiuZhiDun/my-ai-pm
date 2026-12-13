@@ -36,7 +36,7 @@ PREFLIGHT_SYNC_TARGET=/path/to/deployed/checkout bash scripts/preflight.sh
 
 When `PREFLIGHT_SYNC_TARGET` points at a git checkout, the script fails if its `HEAD` differs from this repository's `HEAD`; otherwise the sync check is skipped. A red preflight means the work is not done.
 
-## Installing into DeepSeek Harness
+## Installing into an agent host (DSH example)
 
 ```bash
 bash scripts/install-dsh-skills.sh                              # auto-detect the DSH user skills root
@@ -44,6 +44,8 @@ bash scripts/install-dsh-skills.sh --target /path/to/skills     # explicit targe
 ```
 
 Copies each skill into `<dshHome>/skills/<name>/SKILL.md` and appends this repository as the suite location, so DSH lists the skills in every session. Re-running is safe.
+
+This section is host plumbing only: the conventions and gates above do not depend on DeepSeek Harness or any other specific host, and apply to any repository that adopts the suite.
 
 ## Layout
 
