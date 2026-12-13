@@ -29,7 +29,7 @@ metadata:
 ## Criteria
 
 - `05-review/review.md` has Author, Reviewer, Risk, Verdict fields (else `E_FIELD`).
-- Author differs from every reviewer (else `E_SELF_APPROVE`).
+- Author differs from every reviewer in the comma-separated list (else `E_SELF_APPROVE`).
 - Risk is low, medium or high (else `E_RISK`).
 - High risk has at least two reviewers (else `E_HIGH_RISK`).
 - Verdict is approved or changes requested (else `E_VERDICT`).

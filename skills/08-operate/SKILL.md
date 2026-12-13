@@ -27,9 +27,9 @@ metadata:
 
 ## Criteria
 
-- `08-operate/slo.md` has service, sli_numerator, sli_denominator, target, window (else `E_SLO`).
-- `08-operate/error-budget-policy.md` has freeze_threshold, freeze_scope, escalation, review_date (else `E_BUDGET`).
-- Every alert in `08-operate/alerts.yaml` has a `runbook:` (else `E_ALERT`).
+- `08-operate/slo.md` has service, sli_numerator, sli_denominator, target, window (else `E_SLO`). target is a percentage (99%) or a fraction (0.99).
+- `08-operate/error-budget-policy.md` has freeze_threshold, freeze_scope, escalation, review_date (else `E_BUDGET`); review_date is `YYYY-MM-DD`.
+- Every alert block in `08-operate/alerts.yaml` has its own `runbook:` (else `E_ALERT`).
 
 ## Counter-examples
 

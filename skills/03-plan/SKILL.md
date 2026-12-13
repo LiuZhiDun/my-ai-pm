@@ -30,7 +30,7 @@ metadata:
 
 - `03-plan/stories.md` has story blocks with `- Acceptance:` and `- Estimate:` (else `E_STORY`).
 - Every estimate is `<= 14d` (else `E_ESTIMATE`).
-- `03-plan/milestones.md` has dated milestones in `YYYY-MM-DD` (else `E_DATE`).
+- `03-plan/milestones.md` has at least one milestone line (`## ...` or `- ...`) carrying a `YYYY-MM-DD` date (else `E_DATE`).
 - Every `ADR-\d+` reference exists under `02-design/adr/` (else `E_ADRREF`).
 
 ## Counter-examples

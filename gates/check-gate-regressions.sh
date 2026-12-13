@@ -1,46 +1,186 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
-# Regression checks for gates that once rejected valid input or lost their error code.
+# Regression checks for gates that once accepted invalid artifacts or rejected valid ones.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 2
 
 fail=0
-tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
+tmp_all=$(mktemp -d)
+trap 'rm -rf "$tmp_all"' EXIT
 
-mkdir -p "$tmp/change/08-operate"
-printf '%s\n' 'alerts:' '  - name: indented-alert' '    condition: c' '    runbook: r.md' > "$tmp/change/08-operate/alerts.yaml"
-printf '%s\n' '# SLO' '- service: demo' '- sli_numerator: ok' '- sli_denominator: total' '- target: 99%' '- window: 30d' > "$tmp/change/08-operate/slo.md"
-printf '%s\n' '# Budget' '- freeze_threshold: exhausted' '- freeze_scope: features' '- escalation: owner' '- review_date: 2027-01-01' > "$tmp/change/08-operate/error-budget-policy.md"
+ok()   { printf 'OK   %s\n' "$1"; }
+bad()  { printf 'FAIL %s\n' "$1" >&2; fail=1; }
+gate() { bash "skills/$1/gates/check-artifacts.sh" "$2"; }
 
-if ! out=$(bash skills/08-operate/gates/check-artifacts.sh "$tmp/change" 2>&1); then
-  printf 'FAIL [E_ALERT] indented alerts rejected:\n%s\n' "$out" >&2
-  fail=1
+mk08() {
+  d="$1"; mkdir -p "$d/08-operate"
+  printf '%s\n' '# SLO' '- service: demo' '- sli_numerator: ok' '- sli_denominator: total' '- target: 99%' '- window: 30d' > "$d/08-operate/slo.md"
+  printf '%s\n' '# Budget' '- freeze_threshold: exhausted' '- freeze_scope: features' '- escalation: owner' '- review_date: 2027-01-01' > "$d/08-operate/error-budget-policy.md"
+  printf '%s\n' 'alerts:' '  - name: a1' '    condition: c' '    runbook: r1.md' '  - name: a2' '    condition: c' '    runbook: r2.md' > "$d/08-operate/alerts.yaml"
+}
+d="$tmp_all/08-ok"; mk08 "$d"
+gate 08-operate "$d" >/dev/null 2>&1 && ok "08 indented alerts pass" || bad "08 indented alerts pass"
+
+d="$tmp_all/08-runbook"; mk08 "$d"
+printf '%s\n' 'alerts:' '  - name: a1' '    condition: c' '    runbook: r1.md' '    runbook: r2.md' '  - name: a2' '    condition: c' > "$d/08-operate/alerts.yaml"
+if out=$(gate 08-operate "$d" 2>&1); then bad "08 unpaired runbooks rejected"; else
+  case "$out" in *E_ALERT*) ok "08 unpaired runbooks rejected" ;; *) bad "08 unpaired runbooks rejected (wrong code: $out)" ;; esac
 fi
 
-printf '%s\n' 'alerts:' '  - name: no-runbook' '    condition: c' > "$tmp/change/08-operate/alerts.yaml"
-if out=$(bash skills/08-operate/gates/check-artifacts.sh "$tmp/change" 2>&1); then
-  printf 'FAIL [E_ALERT] alert without runbook passed\n' >&2
-  fail=1
-else
-  case "$out" in
-    *E_ALERT*) ;;
-    *) printf 'FAIL [E_ALERT] missing stable code: %s\n' "$out" >&2; fail=1 ;;
-  esac
+d="$tmp_all/08-target"; mk08 "$d"
+sed -i 's/- target: 99%/- target: ninety-nine/' "$d/08-operate/slo.md"
+if out=$(gate 08-operate "$d" 2>&1); then bad "08 SLO target format"; else
+  case "$out" in *E_SLO*) ok "08 SLO target format" ;; *) bad "08 SLO target format (wrong code: $out)" ;; esac
+fi
+
+d="$tmp_all/08-review-date"; mk08 "$d"
+sed -i 's/- review_date: 2027-01-01/- review_date: soon/' "$d/08-operate/error-budget-policy.md"
+if out=$(gate 08-operate "$d" 2>&1); then bad "08 budget review_date ISO"; else
+  case "$out" in *E_BUDGET*) ok "08 budget review_date ISO" ;; *) bad "08 budget review_date ISO (wrong code: $out)" ;; esac
+fi
+
+mk05() {
+  d="$1"; mkdir -p "$d/05-review"
+  printf '%s\n' '# Review' '- Author: alice' '- Reviewer: bob' '- Risk: low' '- Verdict: approved' > "$d/05-review/review.md"
+}
+d="$tmp_all/05-ok"; mk05 "$d"
+gate 05-review "$d" >/dev/null 2>&1 && ok "05 plain review passes" || bad "05 plain review passes"
+
+d="$tmp_all/05-self"; mk05 "$d"
+sed -i 's/- Reviewer: bob/- Reviewer: alice, bob/' "$d/05-review/review.md"
+if out=$(gate 05-review "$d" 2>&1); then bad "05 author inside reviewer list"; else
+  case "$out" in *E_SELF_APPROVE*) ok "05 author inside reviewer list" ;; *) bad "05 author inside reviewer list (wrong code: $out)" ;; esac
+fi
+
+d="$tmp_all/05-high"; mk05 "$d"
+printf '%s\n' '# Review' '- Author: alice' '- Reviewer: bob, carol' '- Risk: high' '- Verdict: approved' > "$d/05-review/review.md"
+gate 05-review "$d" >/dev/null 2>&1 && ok "05 high risk two reviewers" || bad "05 high risk two reviewers"
+
+mk06() {
+  d="$1"; mkdir -p "$d/06-test"
+  printf '%s\n' '# Test' '' '### TC-1 unit case' '- Criteria: it works' '- Level: unit' '' '### TC-2 e2e case' '- Criteria: it works end to end' '- Level: e2e' > "$d/06-test/test.md"
+  printf '%s\n' '<?xml version="1.0"?>' '<testsuite name="s" tests="2" failures="0" errors="0">' '  <testcase name="TC-1"/>' '  <testcase name="TC-2"/>' '</testsuite>' > "$d/06-test/junit.xml"
+}
+d="$tmp_all/06-ok"; mk06 "$d"
+gate 06-test "$d" >/dev/null 2>&1 && ok "06 unit+e2e passes" || bad "06 unit+e2e passes"
+
+d="$tmp_all/06-noe2e"; mk06 "$d"
+printf '%s\n' '# Test' '' '### TC-1 unit case' '- Criteria: it works' '- Level: unit' > "$d/06-test/test.md"
+if out=$(gate 06-test "$d" 2>&1); then bad "06 requires an e2e case"; else
+  case "$out" in *E_LEVEL*) ok "06 requires an e2e case" ;; *) bad "06 requires an e2e case (wrong code: $out)" ;; esac
+fi
+
+d="$tmp_all/06-failure"; mk06 "$d"
+printf '%s\n' '<?xml version="1.0"?>' '<testsuite name="s" tests="2" failures="0" errors="0">' '  <testcase name="TC-1"><failure message="boom"/></testcase>' '  <testcase name="TC-2"/>' '</testsuite>' > "$d/06-test/junit.xml"
+if out=$(gate 06-test "$d" 2>&1); then bad "06 failure element rejected"; else
+  case "$out" in *E_JUNIT*) ok "06 failure element rejected" ;; *) bad "06 failure element rejected (wrong code: $out)" ;; esac
+fi
+
+d="$tmp_all/06-attrs"; mk06 "$d"
+printf '%s\n' '<?xml version="1.0"?>' '<testsuite name="s" tests="2">' '  <testcase name="TC-1"/>' '  <testcase name="TC-2"/>' '</testsuite>' > "$d/06-test/junit.xml"
+if out=$(gate 06-test "$d" 2>&1); then bad "06 junit needs failures/errors attrs"; else
+  case "$out" in *E_JUNIT*) ok "06 junit needs failures/errors attrs" ;; *) bad "06 junit needs failures/errors attrs (wrong code: $out)" ;; esac
+fi
+
+mk07() {
+  d="$1"; mkdir -p "$d/07-release"
+  printf '%s\n' '{' '  "version": "0.1.1",' '  "date": "2026-12-13",' '  "bump": "patch",' '  "canary": { "percent": 10, "duration": "1h", "metric": "errors", "threshold": "0" },' '  "rollback": { "trigger": "errors", "action": "revert", "owner": "lead" }' '}' > "$d/07-release/release.json"
+  printf '%s\n' '# Changelog' '' '## [0.1.1] - 2026-12-13' '### Fixed' '- x' > "$d/07-release/CHANGELOG.md"
+}
+d="$tmp_all/07-ok"; mk07 "$d"
+gate 07-release "$d" >/dev/null 2>&1 && ok "07 plain release passes" || bad "07 plain release passes"
+
+d="$tmp_all/07-bump"; mk07 "$d"
+sed -i 's/"bump": "patch"/"bump": "banana"/' "$d/07-release/release.json"
+if out=$(gate 07-release "$d" 2>&1); then bad "07 bump value checked"; else
+  case "$out" in *E_SEMVER*) ok "07 bump value checked" ;; *) bad "07 bump value checked (wrong code: $out)" ;; esac
+fi
+
+d="$tmp_all/07-date"; mk07 "$d"
+sed -i 's/"date": "2026-12-13"/"date": "2026-13-40"/' "$d/07-release/release.json"
+if out=$(gate 07-release "$d" 2>&1); then bad "07 date must be a real date"; else
+  case "$out" in *E_DATE*) ok "07 date must be a real date" ;; *) bad "07 date must be a real date (wrong code: $out)" ;; esac
+fi
+
+d="$tmp_all/07-canary"; mk07 "$d"
+printf '%s\n' '{' '  "version": "0.1.1",' '  "date": "2026-12-13",' '  "bump": "patch",' '  "canary": {},' '  "rollback": { "trigger": "errors", "action": "revert", "owner": "lead" },' '  "percent": 10, "duration": "1h", "metric": "errors", "threshold": "0"' '}' > "$d/07-release/release.json"
+if out=$(gate 07-release "$d" 2>&1); then bad "07 canary keys inside canary"; else
+  case "$out" in *E_CANARY*) ok "07 canary keys inside canary" ;; *) bad "07 canary keys inside canary (wrong code: $out)" ;; esac
+fi
+
+mk02() {
+  d="$1"; mkdir -p "$d/02-design/adr"
+  printf '%s\n' '# Design' '' '## Background and scope' 'b' '## Goals' 'g' '## Non-goals' 'n' '## Approach' 'a' '## Alternatives' '### Alt A' 'cost is high' '### Alt B' 'cost is low' '## Cross-cutting concerns' 'c' > "$d/02-design/design.md"
+  printf '%s\n' '# ADR-001' '' 'Status: accepted' '' '## Consequences' 'consequences here' > "$d/02-design/adr/001-x.md"
+}
+d="$tmp_all/02-ok"; mk02 "$d"
+gate 02-design "$d" >/dev/null 2>&1 && ok "02 plain design passes" || bad "02 plain design passes"
+
+d="$tmp_all/02-rejected"; mk02 "$d"
+sed -i 's/Status: accepted/Status: rejected/' "$d/02-design/adr/001-x.md"
+gate 02-design "$d" >/dev/null 2>&1 && ok "02 rejected ADR status accepted" || bad "02 rejected ADR status accepted"
+
+d="$tmp_all/02-tradeoff"; mk02 "$d"
+printf '%s\n' '# Design' '' '## Background and scope' 'b' '## Goals' 'g' '## Non-goals' 'n' '## Approach' 'a' '## Alternatives' '### Alt A' 'plain' '### Alt B' 'plain' '## Cross-cutting concerns' 'c' > "$d/02-design/design.md"
+if out=$(gate 02-design "$d" 2>&1); then bad "02 alternatives need trade-off"; else
+  case "$out" in *E_ALT*) ok "02 alternatives need trade-off" ;; *) bad "02 alternatives need trade-off (wrong code: $out)" ;; esac
+fi
+
+mk03() {
+  d="$1"; mkdir -p "$d/03-plan" "$d/02-design/adr"
+  printf '%s\n' '# Stories' '' '### STORY-1 x' '- Acceptance: works' '- Estimate: 3d' '- ADR-001' > "$d/03-plan/stories.md"
+  printf '%s\n' '# Milestones' '' '## M1 - 2026-12-20' '- ship it' > "$d/03-plan/milestones.md"
+  printf '%s\n' '# ADR-001' 'Status: accepted' '## Consequences' 'c' > "$d/02-design/adr/001-x.md"
+}
+d="$tmp_all/03-ok"; mk03 "$d"
+gate 03-plan "$d" >/dev/null 2>&1 && ok "03 plain plan passes" || bad "03 plain plan passes"
+
+d="$tmp_all/03-date"; mk03 "$d"
+printf '%s\n' '# Milestones' '' 'We aim for 2026-12-20 somehow' > "$d/03-plan/milestones.md"
+if out=$(gate 03-plan "$d" 2>&1); then bad "03 milestone needs a dated entry"; else
+  case "$out" in *E_DATE*) ok "03 milestone needs a dated entry" ;; *) bad "03 milestone needs a dated entry (wrong code: $out)" ;; esac
+fi
+
+mk04() {
+  d="$1"; mkdir -p "$d/04-build"
+  printf '%s\n' '# Build' '- commit: 0123456789abcdef0123456789abcdef01234567' '- lockfile: none' '- Build command: bash gates/all.sh' '- release id: test' > "$d/04-build/build.md"
+}
+d="$tmp_all/04-ok"; mk04 "$d"
+gate 04-build "$d" >/dev/null 2>&1 && ok "04 plain build passes" || bad "04 plain build passes"
+
+d="$tmp_all/04-short"; mk04 "$d"
+sed -i 's/- commit: .*/- commit: 0123456/' "$d/04-build/build.md"
+if out=$(gate 04-build "$d" 2>&1); then bad "04 commit needs 40 hex or HEAD"; else
+  case "$out" in *E_COMMIT*) ok "04 commit needs 40 hex or HEAD" ;; *) bad "04 commit needs 40 hex or HEAD (wrong code: $out)" ;; esac
+fi
+
+d="$tmp_all/04-lock"; mk04 "$d"
+sed -i 's/- lockfile: none/- lockfile: package-lock.json/' "$d/04-build/build.md"
+if out=$(gate 04-build "$d" 2>&1); then bad "04 lockfile must exist"; else
+  case "$out" in *E_FILE*) ok "04 lockfile must exist" ;; *) bad "04 lockfile must exist (wrong code: $out)" ;; esac
+fi
+
+mk09() {
+  d="$1"; mkdir -p "$d/09-retro"
+  printf '%s\n' '# Postmortem' '' '## Summary' 's' '## Impact' 'i' '## Root cause' 'r' '## Trigger' 't' '## Response' 'r' '## Detection' 'd' '## Action items' '| Action | Owner | Status |' '| --- | --- | --- |' '| fix it | lead | DONE |' '| verify it | lead | TODO |' '## Lessons' 'l' '## Timeline' '- 2026-12-13T15:20Z fail' '- 2026-12-13T15:45Z fixed' > "$d/09-retro/postmortem-001.md"
+  printf 'see postmortem-001.md\n' > "$d/09-retro/next-cycle-input.md"
+  printf '# Retro\nworked\n' > "$d/09-retro/retro-retro.md"
+}
+d="$tmp_all/09-ok"; mk09 "$d"
+gate 09-retro "$d" >/dev/null 2>&1 && ok "09 plain retro passes" || bad "09 plain retro passes"
+
+d="$tmp_all/09-actions"; mk09 "$d"
+sed -i 's/| fix it | lead | DONE |/DONE fix it (no table)/' "$d/09-retro/postmortem-001.md"
+if out=$(gate 09-retro "$d" 2>&1); then bad "09 action rows must be table rows"; else
+  case "$out" in *E_ACTION*) ok "09 action rows must be table rows" ;; *) bad "09 action rows must be table rows (wrong code: $out)" ;; esac
 fi
 
 stale_id="zz-regression-$(date +%s)"
 mkdir -p "changes/$stale_id/02-design"
 printf '{"id": "%s", "phase": "01-discover", "updated": "2026-12-13T00:00:00Z"}\n' "$stale_id" > "changes/$stale_id/state.json"
 printf 'junk\n' > "changes/$stale_id/02-design/design.md"
-if out=$(bash bin/lifecycle.sh check "$stale_id" 2>&1); then
-  printf 'FAIL [E_STALE] stale change passed\n' >&2
-  fail=1
-else
-  case "$out" in
-    *E_STALE*) ;;
-    *) printf 'FAIL [E_STALE] missing stable code: %s\n' "$out" >&2; fail=1 ;;
-  esac
+if out=$(bash bin/lifecycle.sh check "$stale_id" 2>&1); then bad "stale state fails"; else
+  case "$out" in *E_STALE*) ok "stale state carries E_STALE" ;; *) bad "stale state carries E_STALE (got: $out)" ;; esac
 fi
 rm -rf "changes/$stale_id"
 

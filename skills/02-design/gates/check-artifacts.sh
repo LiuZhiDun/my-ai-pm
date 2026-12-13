@@ -23,7 +23,7 @@ found=0
 for a in "$D"/adr/*.md; do
   [ -e "$a" ] || continue
   found=1
-  grep -qE '^Status:[[:space:]]*(proposed|accepted|deprecated|superseded)' "$a" \
+  grep -qE '^Status:[[:space:]]*(proposed|accepted|rejected|deprecated|superseded)' "$a" \
     || gl_err E_ADR "$a has a missing or invalid Status"
   gl_nonempty "$(gl_section_body "$a" Consequences)" "$a Consequences"
 done

@@ -27,7 +27,8 @@ bad=$(awk '
 over=$(sed -n 's/^- Estimate:[[:space:]]*\([0-9][0-9]*\)d.*/\1/p' "$F" | awk '$1 > 14' | head -1)
 [ -z "$over" ] || gl_err E_ESTIMATE "a story estimates more than 14 days"
 
-grep -qE '[0-9]{4}-[0-9]{2}-[0-9]{2}' "$M" || gl_err E_DATE "milestones.md needs an ISO date (YYYY-MM-DD)"
+grep -qE '^(#+[[:space:]]*.*|- .*)[0-9]{4}-[0-9]{2}-[0-9]{2}' "$M" \
+  || gl_err E_DATE "milestones.md needs a dated milestone line (## M1 - YYYY-MM-DD)"
 
 for ref in $(grep -oE 'ADR-[0-9]{3}' "$F" | sort -u); do
   grep -rlq "$(printf '%s' "$ref" | sed 's/ADR-//')" "$D/../02-design/adr" 2>/dev/null \

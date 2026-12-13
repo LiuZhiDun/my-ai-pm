@@ -29,7 +29,7 @@ metadata:
 ## Criteria
 
 - `07-release/release.json` has version, date, bump, canary{percent,duration,metric,threshold} and rollback{trigger,action,owner} (else `E_FIELD`/`E_CANARY`/`E_ROLLBACK`).
-- Version is valid semver; bump is major, minor or patch (else `E_SEMVER`).
+- Version is valid semver; bump is major, minor or patch (else `E_SEMVER`); date is a real calendar date (else `E_DATE`).
 - `07-release/CHANGELOG.md` has an entry `## [version]` matching the release (else `E_CHANGELOG`).
 
 ## Counter-examples

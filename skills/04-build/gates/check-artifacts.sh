@@ -15,7 +15,12 @@ for k in commit lockfile "Build command" "release id"; do
 done
 
 commit=$(sed -n 's/^- commit: *//p' "$F" | head -1)
-printf '%s' "$commit" | grep -qE '^([0-9a-f]{7,40}|HEAD)$' \
-  || gl_err E_COMMIT "commit must be a 7-40 char sha or HEAD: ${commit:-empty}"
+printf '%s' "$commit" | grep -qE '^([0-9a-f]{40}|HEAD)$' \
+  || gl_err E_COMMIT "commit must be a 40 char sha or HEAD: ${commit:-empty}"
+
+lockfile=$(sed -n 's/^- lockfile: *//p' "$F" | head -1)
+if [ "$lockfile" != none ]; then
+  [ -e "$ROOT/$lockfile" ] || gl_err E_FILE "lockfile does not exist in the repository: $lockfile"
+fi
 
 gl_finish

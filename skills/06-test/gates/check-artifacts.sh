@@ -25,8 +25,13 @@ bads=$(awk '
 unit=$(grep -cE '^- Level: *unit' "$T")
 e2e=$(grep -cE '^- Level: *e2e' "$T")
 [ "$unit" -ge 1 ] || gl_err E_LEVEL "at least 1 unit case is required"
+[ "$e2e" -ge 1 ] || gl_err E_LEVEL "at least 1 e2e case is required"
 [ "$e2e" -le "$unit" ] || gl_err E_LEVEL "e2e cases cannot outnumber unit cases"
 
-grep -qE '(failures|errors)="[1-9]' "$J" && gl_err E_JUNIT "junit.xml contains failures or errors"
+suite=$(grep -m1 '<testsuite' "$J" || true)
+[ -n "$suite" ] || gl_err E_JUNIT "junit.xml has no <testsuite>"
+printf '%s' "$suite" | grep -qE 'failures="0"' || gl_err E_JUNIT "junit.xml needs failures=\"0\""
+printf '%s' "$suite" | grep -qE 'errors="0"' || gl_err E_JUNIT "junit.xml needs errors=\"0\""
+grep -qE '<(failure|error)([[:space:]>])' "$J" && gl_err E_JUNIT "junit.xml contains failure or error elements"
 
 gl_finish

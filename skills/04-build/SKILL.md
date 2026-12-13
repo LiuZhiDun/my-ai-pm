@@ -29,8 +29,8 @@ metadata:
 ## Criteria
 
 - `04-build/build.md` has fields `commit`, `lockfile`, `Build command`, `release id` (else `E_FIELD`).
-- Commit is a 40-character SHA (else `E_COMMIT`).
-- The lockfile exists in the repository (else `E_FILE`).
+- Commit is a 40-character SHA or `HEAD` (else `E_COMMIT`).
+- The lockfile exists in the repository unless it is `none` (else `E_FILE`).
 
 ## Counter-examples
 

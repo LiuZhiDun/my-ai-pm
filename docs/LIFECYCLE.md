@@ -46,7 +46,7 @@ Each gate prints `FAIL [CODE] message` on stderr and exits 1:
 | `gates/check-catalog.sh` | README skills block matches `skills/` |
 | `gates/check-open-source.sh` | LICENSE, SPDX headers, registered links, secrets |
 | `gates/check-demo.sh` | every stage gate passes on `examples/demo-001` |
-| `gates/check-gate-regressions.sh` | fixed gate defects stay fixed (indented alerts, `E_STALE` code) |
+| `gates/check-gate-regressions.sh` | every stage gate keeps its contract: valid artifacts pass, mutated artifacts fail with the documented `E_*` code |
 | `gates/all.sh` | runs all of the above |
 
 ## For agents

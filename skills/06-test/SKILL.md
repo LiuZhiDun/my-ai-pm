@@ -30,7 +30,7 @@ metadata:
 
 - `06-test/test.md` has cases with `- Level: unit` or `- Level: e2e`, each with `- Criteria:` (else `E_TC`).
 - At least one unit and one e2e case (else `E_LEVEL`).
-- `06-test/junit.xml` has `failures="0"` and `errors="0"` (else `E_JUNIT`).
+- `06-test/junit.xml` has `<testsuite>` with `failures="0"` and `errors="0"` and no `<failure>`/`<error>` elements (else `E_JUNIT`).
 
 ## Counter-examples
 

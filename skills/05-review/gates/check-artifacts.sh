@@ -16,7 +16,10 @@ done
 
 author=$(sed -n 's/^- Author: *//p' "$F" | head -1)
 reviewers=$(sed -n 's/^- Reviewer: *//p' "$F" | head -1)
-[ "$author" != "$reviewers" ] || gl_err E_SELF_APPROVE "the author cannot approve their own change"
+
+names=$(printf '%s' "$reviewers" | tr ',' '\n' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//' | grep -v '^$')
+printf '%s\n' "$names" | grep -qxF "$author" && gl_err E_SELF_APPROVE "the author cannot review their own change"
+reviewer_count=$(printf '%s\n' "$names" | grep -c '[^[:space:]]')
 
 risk=$(sed -n 's/^- Risk: *//p' "$F" | head -1)
 case "$risk" in
@@ -25,8 +28,7 @@ case "$risk" in
 esac
 
 if [ "$risk" = high ]; then
-  cnt=$(printf '%s' "$reviewers" | tr ',' '\n' | grep -c '[^[:space:]]')
-  [ "$cnt" -ge 2 ] || gl_err E_HIGH_RISK "high risk requires at least 2 reviewers"
+  [ "$reviewer_count" -ge 2 ] || gl_err E_HIGH_RISK "high risk requires at least 2 reviewers"
 fi
 
 verdict=$(sed -n 's/^- Verdict: *//p' "$F" | head -1)
