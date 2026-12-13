@@ -14,7 +14,7 @@ done < <(find . -path ./.git -prune -o -type f -name '*.sh' -print)
 while IFS= read -r url; do
   [ -n "$url" ] || continue
   grep -qF "$url" docs/ATTRIBUTION.md || { echo "FAIL [E_ATTRIBUTION] external link not registered: $url" >&2; fail=1; }
-done < <(find . -path ./.git -prune -o -path ./examples -prune -o -path ./docs -prune -o -type f -name '*.md' -print \
+done < <(find . -path ./.git -prune -o -path ./examples -prune -o -type f -name '*.md' -print \
   | grep -vE '^\./gates/' \
   | xargs -r grep -hoE 'https?://[^ )>`"]+' | sed 's/[.,;:]$//' | sort -u)
 

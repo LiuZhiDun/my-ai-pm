@@ -77,6 +77,10 @@ Every stage's inputs, artifacts and gate conditions live in [docs/LIFECYCLE.md](
 
 `.github/workflows/ci.yml` runs `bash gates/all.sh` on every push and pull request. A red run blocks release.
 
+## Security
+
+Report vulnerabilities per [SECURITY.md](SECURITY.md). Do not open a public issue for a sensitive report.
+
 ## License
 
 MIT, see [LICENSE](LICENSE). External material is registered in [docs/ATTRIBUTION.md](docs/ATTRIBUTION.md).

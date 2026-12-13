@@ -12,7 +12,9 @@ External sources consulted for this repository, with license class. Short paraph
 | Google engineering practices | https://google.github.io/eng-practices/review/ | CC BY 3.0 | review path in 05-review |
 | DORA metrics report | https://dora.dev/ | CC BY 4.0 | release and operate measures |
 | Atlassian incident handbook | https://www.atlassian.com/incident-management/handbook | vendor doc | postmortem structure |
-| Git documentation | https://git-scm.com/docs | GPL-2.0 (docs CC BY 3.0) | commit conventions |
+| Git documentation | https://git-scm.com/docs | GPL-2.0 (Git source, Documentation included) | commit conventions |
 | GitHub Actions documentation | https://docs.github.com/actions | CC BY 4.0 | CI workflow |
 
 If a new external link appears in any Markdown file, register it here first; `gates/check-open-source.sh` enforces this.
+
+| Own repository advisory page | https://github.com/LiuZhiDun/my-ai-pm/security/advisories/new | own repository | security reporting |

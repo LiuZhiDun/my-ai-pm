@@ -49,7 +49,7 @@ check_stale() {
   local id="$1" phase="$2" n m
   n=$(phase_index "$phase")
   for ((m = n + 1; m <= ${#PHASES[@]}; m++)); do
-    if [ -d "$CHANGES/$id/${PHASES[$((m - 1))]}" ]; then
+    if [ -n "$(ls -A "$CHANGES/$id/${PHASES[$((m - 1))]}" 2>/dev/null)" ]; then
       printf 'STALE_STATE change=%s phase=%s later phase dir %s exists; fix state or artifacts first\n' "$id" "$phase" "${PHASES[$((m - 1))]}"
       return 1
     fi

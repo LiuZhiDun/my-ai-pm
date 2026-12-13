@@ -43,5 +43,16 @@ for dir in skills/*/; do
   fi
 done
 
+# Hygiene: no CR bytes in text files, no bash syntax errors.
+while IFS= read -r f; do
+  if grep -q $'\r' "$f" 2>/dev/null; then
+    echo "FAIL [E_CRLF] $f contains CR bytes" >&2
+    fail=1
+  fi
+done < <(find . -path ./.git -prune -o -type f \( -name '*.md' -o -name '*.sh' -o -name '*.json' -o -name '*.yml' -o -name '*.yaml' -o -name '.gitattributes' \) -print)
+while IFS= read -r f; do
+  bash -n "$f" || { echo "FAIL [E_SYNTAX] $f has a bash syntax error" >&2; fail=1; }
+done < <(find . -path ./.git -prune -o -type f -name '*.sh' -print)
+
 [ "$fail" -eq 0 ] && echo "OK check-skill-structure"
 exit "$fail"
