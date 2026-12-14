@@ -23,12 +23,13 @@ Route the work. Do not do any stage's job here.
 
 ## Steps
 
-1. Run `bash bin/lifecycle.sh status`. It prints the suite path, the entry path and the stage first.
-2. If it prints `NO_CHANGE`, offer the printed `start` command; do not create artifacts before `start`.
-3. If it prints `STALE_STATE`, fix the state or the missing artifact before anything else.
-4. If it prints `WARN [E_STATE]`, an inferred stage is shown; confirm it, then run the printed `adopt` command so `state.json` exists again.
-5. Load only the skill for the reported stage, then run `bash bin/lifecycle.sh next <id>`.
-6. Report the stage and the one next command; do not list the whole suite.
+1. If `bin/lifecycle.sh` is missing, this repository has not adopted the suite: report that once and continue without it. Do not create `changes/`.
+2. Run `bash bin/lifecycle.sh status`. It prints the suite path, the entry path and the stage first.
+3. If it prints `NO_CHANGE`, offer the printed `start` command; do not create artifacts before `start`.
+4. If it prints `STALE_STATE`, fix the state or the missing artifact before anything else.
+5. If it prints `WARN [E_STATE]`, an inferred stage is shown; confirm it, then run the printed `adopt` command so `state.json` exists again.
+6. Load only the skill for the reported stage, then run `bash bin/lifecycle.sh next <id>`.
+7. Report the stage and the one next command; do not list the whole suite.
 
 ## Criteria
 
@@ -53,3 +54,4 @@ bash bin/lifecycle.sh next
 
 - 2026-12-13 created.
 - 2026-12-14 renamed from 00-lifecycle; adds stage inference and `adopt`.
+- 2026-12-14 added an install guard for repositories that have not adopted the suite.

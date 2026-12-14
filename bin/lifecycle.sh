@@ -65,7 +65,7 @@ check_stale() {
   n=$(phase_index "$phase")
   for ((m = n + 1; m <= ${#PHASES[@]}; m++)); do
     if [ -n "$(ls -A "$CHANGES/$id/${PHASES[$((m - 1))]}" 2>/dev/null)" ]; then
-      printf 'FAIL [E_STALE] change=%s phase=%s has artifacts in %s\n' "$id" "$phase" "${PHASES[$((m - 1))]}"
+      printf 'FAIL [STALE_STATE] [E_STALE] change=%s phase=%s has artifacts in %s\n' "$id" "$phase" "${PHASES[$((m - 1))]}"
       printf 'fix: finish %s first (bash bin/lifecycle.sh next %s), or remove changes/%s/%s\n' "$phase" "$id" "$id" "${PHASES[$((m - 1))]}"
       return 1
     fi
