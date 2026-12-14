@@ -1,39 +1,45 @@
 ---
-name: NN-name
-description: "When to read this skill and what it produces. Keep it specific; this text is the only part loaded until the skill is opened."
+name: map-name
+description: "One specific sentence: when to use this skill and what it produces."
 metadata:
   phase: "NN"
   status: draft
 ---
 
-# NN-name
+# map-name
+
+One paragraph: what this stage owns and what it must not do.
 
 ## Trigger
 
-- The situation that makes this stage necessary.
+- When this stage starts.
+- When the earlier stage's artifact changed and this one may be stale.
 
 ## Input
 
-- Files from the previous stage (`changes/<id>/NN-previous/`).
-- Anything the user must supply.
+- Files from the previous stage (`changes/<id>/map-previous/`).
+- This stage's gate: `skills/map-name/gates/check-artifacts.sh`.
 
 ## Steps
 
-1. First concrete action.
-2. Second concrete action.
+1. Copy the needed template into `changes/<id>/map-name/` and fill every placeholder.
+2. Keep every claim verifiable; mark guesses `unverified` and set their source to `self`.
+3. Run the self-check, fix failures, then run the stage gate.
 
 ## Criteria
 
-- `NN-name/expected-artifact.md` contains section X, field Y (otherwise `E_CODE`).
+- `map-name/expected-artifact.md` contains section X, field Y (otherwise `E_CODE`).
+- A claim has a source or is explicitly marked unverified.
 
 ## Counter-examples
 
-- A plausible but wrong way to do this stage, and why it fails.
+- Writing the artifact without reading the previous stage.
+- Treating a draft as approved; the gate decides, not the author.
 
 ## Self-check
 
 ```bash
-bash skills/NN-name/gates/check-artifacts.sh changes/<id>
+bash skills/map-name/gates/check-artifacts.sh changes/<id>
 ```
 
 ## Changelog

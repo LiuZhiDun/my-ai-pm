@@ -8,7 +8,7 @@ DEMO=examples/demo-001
 [ -d "$DEMO" ] || { echo "FAIL [E_DEMO] missing $DEMO" >&2; exit 1; }
 
 fail=0
-for s in skills/0[1-9]-*/gates/check-*.sh; do
+for s in skills/map-*/gates/check-*.sh; do
   [ -e "$s" ] || continue
   printf -- '-- %s\n' "$s"
   bash "$s" "$DEMO" || fail=1

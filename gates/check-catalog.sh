@@ -11,7 +11,7 @@ fi
 
 fail=0
 declared=$(awk '/<!-- skills:start -->/{f=1;next} /<!-- skills:end -->/{f=0} f' README.md \
-  | grep -oE 'skills/[0-9]{2}-[a-z0-9-]+/' | sed 's|skills/||; s|/$||' | sort -u)
+  | grep -oE 'skills/map-[a-z0-9-]+/' | sed 's|skills/||; s|/$||' | sort -u)
 actual=$(for d in skills/*/; do
   case "$d" in skills/_*) continue ;; esac
   if [ -f "$d/SKILL.md" ]; then basename "$d"; fi

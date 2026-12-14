@@ -12,7 +12,7 @@ How to add or change a stage skill in this repository.
 
 ## Adding a skill
 
-1. Copy `skills/_template/SKILL.md` to `skills/<NN>-<name>/SKILL.md`.
+1. Copy `skills/_template/SKILL.md` to `skills/map-<name>/SKILL.md`.
 2. Set `name` to the directory name exactly, and write a specific `description`.
 3. Fill the seven sections: Trigger, Input, Steps, Criteria, Counter-examples, Self-check, Changelog.
 4. Add `gates/check-artifacts.sh`; it takes a change directory and exits 0 or 1.

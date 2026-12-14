@@ -6,37 +6,39 @@ Nine stages, one executable gate each. A stage is done only when its gate exits 
 
 | Stage | Skill | Required artifacts | Gate |
 |---|---|---|---|
-| 01-discover | `skills/01-discover/SKILL.md` | `01-discover/problem-statement.md` | seven sections, evidence link, non-empty No-gos |
-| 02-design | `skills/02-design/SKILL.md` | `02-design/design.md`, `02-design/adr/*.md` | six sections, two alternatives with trade-offs, valid ADR |
-| 03-plan | `skills/03-plan/SKILL.md` | `03-plan/stories.md`, `03-plan/milestones.md` | stories with acceptance and estimate, dated milestones, real ADR refs |
-| 04-build | `skills/04-build/SKILL.md` | `04-build/build.md` | commit, lockfile, build command, release id |
-| 05-review | `skills/05-review/SKILL.md` | `05-review/review.md` | author != reviewer, risk level, verdict |
-| 06-test | `skills/06-test/SKILL.md` | `06-test/test.md`, `06-test/junit.xml` | cases with criteria, unit/e2e balance, no junit failures |
-| 07-release | `skills/07-release/SKILL.md` | `07-release/release.json`, `07-release/CHANGELOG.md` | semver, canary, rollback, changelog entry |
-| 08-operate | `skills/08-operate/SKILL.md` | `08-operate/slo.md`, `08-operate/error-budget-policy.md`, `08-operate/alerts.yaml` | SLO fields, budget policy, alert with runbook |
-| 09-retro | `skills/09-retro/SKILL.md` | `09-retro/postmortem-*.md`, `09-retro/retro-*.md`, `09-retro/next-cycle-input.md` | nine sections, DONE and TODO actions, UTC timeline, handoff |
+| map-discover | `skills/map-discover/SKILL.md` | `map-discover/problem-statement.md` | seven sections, evidence link, non-empty No-gos |
+| map-design | `skills/map-design/SKILL.md` | `map-design/design.md`, `map-design/adr/*.md` | six sections, two alternatives with trade-offs, valid ADR |
+| map-plan | `skills/map-plan/SKILL.md` | `map-plan/stories.md`, `map-plan/milestones.md` | stories with acceptance and estimate, dated milestones, real ADR refs |
+| map-build | `skills/map-build/SKILL.md` | `map-build/build.md` | commit, lockfile, build command, release id |
+| map-review | `skills/map-review/SKILL.md` | `map-review/review.md` | author != reviewer, risk level, verdict |
+| map-test | `skills/map-test/SKILL.md` | `map-test/test.md`, `map-test/junit.xml` | cases with criteria, unit/e2e balance, no junit failures |
+| map-release | `skills/map-release/SKILL.md` | `map-release/release.json`, `map-release/CHANGELOG.md` | semver, canary, rollback, changelog entry |
+| map-operate | `skills/map-operate/SKILL.md` | `map-operate/slo.md`, `map-operate/error-budget-policy.md`, `map-operate/alerts.yaml` | SLO fields, budget policy, alert with runbook |
+| map-retro | `skills/map-retro/SKILL.md` | `map-retro/postmortem-*.md`, `map-retro/retro-*.md`, `map-retro/next-cycle-input.md` | nine sections, DONE and TODO actions, UTC timeline, handoff |
 
 ## State machine
 
 ```bash
 bash bin/lifecycle.sh status           # current change and stage, or the start command
-bash bin/lifecycle.sh start <id>       # create changes/<id>/state.json at 01-discover
+bash bin/lifecycle.sh start <id>       # create changes/<id>/state.json at map-discover
 bash bin/lifecycle.sh next <id>        # the one command to run now
 bash bin/lifecycle.sh check <id>       # run the current stage gate
 bash bin/lifecycle.sh advance <id>     # gate must pass; then phase moves to the next stage
+bash bin/lifecycle.sh adopt <id>      # rebuild a missing state.json from the artifacts already present
 ```
 
 Rules:
 
 - `advance` runs the gate itself and refuses to move on when it fails.
 - `E_STALE` means a later stage directory exists while `state.json` points to an earlier stage; finish the recorded stage or remove the later-stage artifacts first.
+- `E_STATE` means `changes/<id>/state.json` is missing; `adopt` rebuilds it from the furthest non-empty artifact directory.
 - A change reaches the last phase only through nine gate passes; archive `changes/<id>` manually afterwards.
 
 ## Error codes
 
 Each gate prints `FAIL [CODE] message` on stderr and exits 1:
 
-`E_FILE`, `E_SECTION`, `E_FIELD`, `E_EVIDENCE`, `E_EMPTY`, `E_TOO_BROAD`, `E_ALT`, `E_ADR`, `E_STORY`, `E_ESTIMATE`, `E_DATE`, `E_ADRREF`, `E_COMMIT`, `E_SELF_APPROVE`, `E_RISK`, `E_HIGH_RISK`, `E_VERDICT`, `E_TC`, `E_LEVEL`, `E_JUNIT`, `E_SEMVER`, `E_CANARY`, `E_ROLLBACK`, `E_CHANGELOG`, `E_SLO`, `E_BUDGET`, `E_ALERT`, `E_ACTION`, `E_TIMELINE`, `E_HANDOFF`, `E_STALE`, `E_GATE`, `E_DEMO`, `E_LICENSE`, `E_SPDX`, `E_SECRET`, `E_CRLF`, `E_SYNTAX`, `E_FRONTMATTER`, `E_NAME`, `E_DESC`, `E_TOO_LONG`, `E_SELFCHECK`, `E_STATUS`, `E_ATTRIBUTION`, `E_DRIFT`, `E_DOC`.
+`E_FILE`, `E_SECTION`, `E_FIELD`, `E_EVIDENCE`, `E_EMPTY`, `E_TOO_BROAD`, `E_ALT`, `E_ADR`, `E_STORY`, `E_ESTIMATE`, `E_DATE`, `E_ADRREF`, `E_COMMIT`, `E_SELF_APPROVE`, `E_RISK`, `E_HIGH_RISK`, `E_VERDICT`, `E_TC`, `E_LEVEL`, `E_JUNIT`, `E_SEMVER`, `E_CANARY`, `E_ROLLBACK`, `E_CHANGELOG`, `E_SLO`, `E_BUDGET`, `E_ALERT`, `E_ACTION`, `E_TIMELINE`, `E_HANDOFF`, `E_STALE`, `E_GATE`, `E_DEMO`, `E_LICENSE`, `E_SPDX`, `E_SECRET`, `E_CRLF`, `E_SYNTAX`, `E_FRONTMATTER`, `E_NAME`, `E_DESC`, `E_TOO_LONG`, `E_SELFCHECK`, `E_STATUS`, `E_ATTRIBUTION`, `E_DRIFT`, `E_DOC`, `E_STATE`.
 
 ## Repository gates
 

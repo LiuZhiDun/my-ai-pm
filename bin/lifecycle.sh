@@ -6,13 +6,13 @@ set -uo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 CHANGES="$ROOT/changes"
-PHASES=(01-discover 02-design 03-plan 04-build 05-review 06-test 07-release 08-operate 09-retro)
+PHASES=(map-discover map-design map-plan map-build map-review map-test map-release map-operate map-retro)
 
 die() { printf 'ERROR: %s\n' "$1" >&2; exit 2; }
 
 latest_change() {
   local d
-  d=$(ls -1dt "$CHANGES"/*/ 2>/dev/null | head -1)
+  d=$(ls -1dt "$CHANGES"/[0-9][0-9][0-9][0-9]-*/ 2>/dev/null | head -1)
   [ -n "$d" ] && basename "$d"
 }
 
@@ -28,11 +28,26 @@ read_phase() {
   sed -n 's/.*"phase"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$CHANGES/$1/state.json" | head -1
 }
 
+# Infer the stage from the furthest non-empty artifact directory (used when state.json is missing).
+infer_phase() {
+  local id="$1" d name n best="" bestn=0
+  [ -d "$CHANGES/$id" ] || { printf '%s' "${PHASES[0]}"; return 0; }
+  for d in "$CHANGES/$id"/*/; do
+    [ -d "$d" ] || continue
+    name=$(basename "$d")
+    n=$(phase_index "$name")
+    if [ "$n" -gt "$bestn" ] && [ -n "$(ls -A "$d" 2>/dev/null)" ]; then
+      best="$name"; bestn=$n
+    fi
+  done
+  if [ -n "$best" ]; then printf '%s' "$best"; else printf '%s' "${PHASES[0]}"; fi
+}
+
 resolve_change() {
   local id="${1:-}"
   if [ -z "$id" ]; then id=$(latest_change); fi
   if [ -z "$id" ]; then die "no change in progress; run: bash bin/lifecycle.sh start <id>"; fi
-  if [ ! -f "$CHANGES/$id/state.json" ]; then die "changes/$id/state.json not found"; fi
+  if [ ! -f "$CHANGES/$id/state.json" ]; then die "changes/$id/state.json not found; run: bash bin/lifecycle.sh adopt $id"; fi
   printf '%s' "$id"
 }
 
@@ -60,10 +75,20 @@ check_stale() {
 
 cmd_status() {
   local id phase
+  echo "suite: skills/SUITE.md"
+  echo "entry: skills/map-lifecycle/SKILL.md"
   id=$(latest_change)
   if [ -z "$id" ]; then
     echo "NO_CHANGE"
     echo "start: bash bin/lifecycle.sh start $(date +%F)-my-change"
+    return 0
+  fi
+  if [ ! -f "$CHANGES/$id/state.json" ]; then
+    phase=$(infer_phase "$id")
+    echo "change: $id"
+    echo "phase:  $phase (inferred from artifacts)"
+    echo "WARN [E_STATE] changes/$id/state.json is missing"
+    echo "fix:   bash bin/lifecycle.sh adopt $id"
     return 0
   fi
   phase=$(current_phase "$id")
@@ -75,7 +100,7 @@ cmd_status() {
 
 cmd_next() {
   local id phase n
-  id=$(resolve_change "${1:-}")
+  id=$(resolve_change "${1:-}") || return 1
   phase=$(current_phase "$id")
   check_stale "$id" "$phase" || return 1
   n=$(phase_index "$phase")
@@ -110,7 +135,7 @@ run_gate() {
 
 cmd_check() {
   local id phase rc
-  id=$(resolve_change "${1:-}")
+  id=$(resolve_change "${1:-}") || return 1
   phase=$(current_phase "$id")
   check_stale "$id" "$phase" || return 1
   echo "check: $phase"
@@ -126,7 +151,7 @@ cmd_check() {
 
 cmd_advance() {
   local id phase n next t
-  id=$(resolve_change "${1:-}")
+  id=$(resolve_change "${1:-}") || return 1
   phase=$(current_phase "$id")
   check_stale "$id" "$phase" || return 1
   if ! run_gate "$id" "$phase"; then
@@ -146,6 +171,20 @@ cmd_advance() {
   echo "next: bash bin/lifecycle.sh next $id"
 }
 
+cmd_adopt() {
+  local id="${1:-}" phase
+  [ -n "$id" ] || id=$(latest_change)
+  [ -n "$id" ] || die "usage: bash bin/lifecycle.sh adopt <id> [phase]"
+  [ -d "$CHANGES/$id" ] || die "changes/$id not found"
+  [ ! -f "$CHANGES/$id/state.json" ] || die "changes/$id/state.json already exists"
+  phase="${2:-$(infer_phase "$id")}"
+  [ "$(phase_index "$phase")" -gt 0 ] || die "invalid phase: $phase"
+  printf '{\n  "id": "%s",\n  "phase": "%s",\n  "updated": "%s"\n}\n' \
+    "$id" "$phase" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$CHANGES/$id/state.json"
+  echo "adopted changes/$id (phase $phase)"
+  echo "next: bash bin/lifecycle.sh next $id"
+}
+
 main() {
   local cmd="${1:-}"
   shift || true
@@ -155,7 +194,8 @@ main() {
     start) cmd_start "${1:-}" ;;
     check) cmd_check "${1:-}" ;;
     advance) cmd_advance "${1:-}" ;;
-    *) echo "usage: bash bin/lifecycle.sh {status|next|start|check|advance} [change-id]" >&2; exit 2 ;;
+    adopt) cmd_adopt "${1:-}" "${2:-}" ;;
+    *) echo "usage: bash bin/lifecycle.sh {status|next|start|check|advance|adopt} [change-id]" >&2; exit 2 ;;
   esac
 }
 

@@ -80,5 +80,12 @@ EOF
   fi
   count=$((count + 1))
 done
+legacy="00-lifecycle 01-discover 02-design 03-plan 04-build 05-review 06-test 07-release 08-operate 09-retro"
+for name in $legacy; do
+  if [ -d "$target/$name" ]; then
+    rm -rf "$target/$name"
+    printf 'removed legacy skill directory %s\n' "$name"
+  fi
+done
 [ "$count" -gt 0 ] || die "no skills found under $src_dir"
 printf 'installed %d skill(s) into %s\n' "$count" "$target"

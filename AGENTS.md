@@ -22,7 +22,7 @@ The common failure of ignoring rule 0: jumping straight into code and skipping d
 1. `bash gates/all.sh` must be green before hand-off
    - Run it at the end of every stage; fix failures instead of committing and patching later.
 2. Every bug fix needs a failing-then-passing regression case
-   - Record "fails before, passes after" in a `05-review`/`06-test` case;
+   - Record "fails before, passes after" in a `map-review`/`map-test` case;
    - a fix without a regression case is not done.
 3. Commit only necessary files
    - No secrets, editor configs, generated output, logs, or personal scratch files in the repository.
@@ -56,7 +56,7 @@ The common failure of ignoring rule 0: jumping straight into code and skipping d
     - Every error message states what happened, why, and how to fix it.
 13. Versioning at release
     - Change the version only when releasing.
-    - Update the change's `07-release/CHANGELOG.md` and active document headers in the same release commit.
+    - Update the change's `map-release/CHANGELOG.md` and active document headers in the same release commit.
 14. Data format changes
     - Bump `schemaVersion`, ship a migration, and take a backup.
     - Migration failure is fail-closed: never leave a half-written state on disk.

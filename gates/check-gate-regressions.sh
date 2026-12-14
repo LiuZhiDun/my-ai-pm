@@ -13,215 +13,215 @@ bad()  { printf 'FAIL %s\n' "$1" >&2; fail=1; }
 gate() { bash "skills/$1/gates/check-artifacts.sh" "$2"; }
 
 mk08() {
-  d="$1"; mkdir -p "$d/08-operate"
-  printf '%s\n' '# SLO' '- service: demo' '- sli_numerator: ok' '- sli_denominator: total' '- target: 99%' '- window: 30d' > "$d/08-operate/slo.md"
-  printf '%s\n' '# Budget' '- freeze_threshold: exhausted' '- freeze_scope: features' '- escalation: owner' '- review_date: 2027-01-01' > "$d/08-operate/error-budget-policy.md"
-  printf '%s\n' 'alerts:' '  - name: a1' '    condition: c' '    runbook: r1.md' '  - name: a2' '    condition: c' '    runbook: r2.md' > "$d/08-operate/alerts.yaml"
+  d="$1"; mkdir -p "$d/map-operate"
+  printf '%s\n' '# SLO' '- service: demo' '- sli_numerator: ok' '- sli_denominator: total' '- target: 99%' '- window: 30d' > "$d/map-operate/slo.md"
+  printf '%s\n' '# Budget' '- freeze_threshold: exhausted' '- freeze_scope: features' '- escalation: owner' '- review_date: 2027-01-01' > "$d/map-operate/error-budget-policy.md"
+  printf '%s\n' 'alerts:' '  - name: a1' '    condition: c' '    runbook: r1.md' '  - name: a2' '    condition: c' '    runbook: r2.md' > "$d/map-operate/alerts.yaml"
 }
 d="$tmp_all/08-ok"; mk08 "$d"
-gate 08-operate "$d" >/dev/null 2>&1 && ok "08 indented alerts pass" || bad "08 indented alerts pass"
+gate map-operate "$d" >/dev/null 2>&1 && ok "08 indented alerts pass" || bad "08 indented alerts pass"
 
 d="$tmp_all/08-runbook"; mk08 "$d"
-printf '%s\n' 'alerts:' '  - name: a1' '    condition: c' '    runbook: r1.md' '    runbook: r2.md' '  - name: a2' '    condition: c' > "$d/08-operate/alerts.yaml"
-if out=$(gate 08-operate "$d" 2>&1); then bad "08 unpaired runbooks rejected"; else
+printf '%s\n' 'alerts:' '  - name: a1' '    condition: c' '    runbook: r1.md' '    runbook: r2.md' '  - name: a2' '    condition: c' > "$d/map-operate/alerts.yaml"
+if out=$(gate map-operate "$d" 2>&1); then bad "08 unpaired runbooks rejected"; else
   case "$out" in *E_ALERT*) ok "08 unpaired runbooks rejected" ;; *) bad "08 unpaired runbooks rejected (wrong code: $out)" ;; esac
 fi
 
 d="$tmp_all/08-target"; mk08 "$d"
-sed -i 's/- target: 99%/- target: ninety-nine/' "$d/08-operate/slo.md"
-if out=$(gate 08-operate "$d" 2>&1); then bad "08 SLO target format"; else
+sed -i 's/- target: 99%/- target: ninety-nine/' "$d/map-operate/slo.md"
+if out=$(gate map-operate "$d" 2>&1); then bad "08 SLO target format"; else
   case "$out" in *E_SLO*) ok "08 SLO target format" ;; *) bad "08 SLO target format (wrong code: $out)" ;; esac
 fi
 
 d="$tmp_all/08-review-date"; mk08 "$d"
-sed -i 's/- review_date: 2027-01-01/- review_date: soon/' "$d/08-operate/error-budget-policy.md"
-if out=$(gate 08-operate "$d" 2>&1); then bad "08 budget review_date ISO"; else
+sed -i 's/- review_date: 2027-01-01/- review_date: soon/' "$d/map-operate/error-budget-policy.md"
+if out=$(gate map-operate "$d" 2>&1); then bad "08 budget review_date ISO"; else
   case "$out" in *E_BUDGET*) ok "08 budget review_date ISO" ;; *) bad "08 budget review_date ISO (wrong code: $out)" ;; esac
 fi
 
 mk05() {
-  d="$1"; mkdir -p "$d/05-review"
-  printf '%s\n' '# Review' '- Author: alice' '- Reviewer: bob' '- Risk: low' '- Verdict: approved' > "$d/05-review/review.md"
+  d="$1"; mkdir -p "$d/map-review"
+  printf '%s\n' '# Review' '- Author: alice' '- Reviewer: bob' '- Risk: low' '- Verdict: approved' > "$d/map-review/review.md"
 }
 d="$tmp_all/05-ok"; mk05 "$d"
-gate 05-review "$d" >/dev/null 2>&1 && ok "05 plain review passes" || bad "05 plain review passes"
+gate map-review "$d" >/dev/null 2>&1 && ok "05 plain review passes" || bad "05 plain review passes"
 
 d="$tmp_all/05-self"; mk05 "$d"
-sed -i 's/- Reviewer: bob/- Reviewer: alice, bob/' "$d/05-review/review.md"
-if out=$(gate 05-review "$d" 2>&1); then bad "05 author inside reviewer list"; else
+sed -i 's/- Reviewer: bob/- Reviewer: alice, bob/' "$d/map-review/review.md"
+if out=$(gate map-review "$d" 2>&1); then bad "05 author inside reviewer list"; else
   case "$out" in *E_SELF_APPROVE*) ok "05 author inside reviewer list" ;; *) bad "05 author inside reviewer list (wrong code: $out)" ;; esac
 fi
 
 d="$tmp_all/05-high"; mk05 "$d"
-printf '%s\n' '# Review' '- Author: alice' '- Reviewer: bob, carol' '- Risk: high' '- Verdict: approved' > "$d/05-review/review.md"
-gate 05-review "$d" >/dev/null 2>&1 && ok "05 high risk two reviewers" || bad "05 high risk two reviewers"
+printf '%s\n' '# Review' '- Author: alice' '- Reviewer: bob, carol' '- Risk: high' '- Verdict: approved' > "$d/map-review/review.md"
+gate map-review "$d" >/dev/null 2>&1 && ok "05 high risk two reviewers" || bad "05 high risk two reviewers"
 
 mk06() {
-  d="$1"; mkdir -p "$d/06-test"
-  printf '%s\n' '# Test' '' '### TC-1 unit case' '- Criteria: it works' '- Level: unit' '' '### TC-2 e2e case' '- Criteria: it works end to end' '- Level: e2e' > "$d/06-test/test.md"
-  printf '%s\n' '<?xml version="1.0"?>' '<testsuite name="s" tests="2" failures="0" errors="0">' '  <testcase name="TC-1"/>' '  <testcase name="TC-2"/>' '</testsuite>' > "$d/06-test/junit.xml"
+  d="$1"; mkdir -p "$d/map-test"
+  printf '%s\n' '# Test' '' '### TC-1 unit case' '- Criteria: it works' '- Level: unit' '' '### TC-2 e2e case' '- Criteria: it works end to end' '- Level: e2e' > "$d/map-test/test.md"
+  printf '%s\n' '<?xml version="1.0"?>' '<testsuite name="s" tests="2" failures="0" errors="0">' '  <testcase name="TC-1"/>' '  <testcase name="TC-2"/>' '</testsuite>' > "$d/map-test/junit.xml"
 }
 d="$tmp_all/06-ok"; mk06 "$d"
-gate 06-test "$d" >/dev/null 2>&1 && ok "06 unit+e2e passes" || bad "06 unit+e2e passes"
+gate map-test "$d" >/dev/null 2>&1 && ok "06 unit+e2e passes" || bad "06 unit+e2e passes"
 
 d="$tmp_all/06-noe2e"; mk06 "$d"
-printf '%s\n' '# Test' '' '### TC-1 unit case' '- Criteria: it works' '- Level: unit' > "$d/06-test/test.md"
-if out=$(gate 06-test "$d" 2>&1); then bad "06 requires an e2e case"; else
+printf '%s\n' '# Test' '' '### TC-1 unit case' '- Criteria: it works' '- Level: unit' > "$d/map-test/test.md"
+if out=$(gate map-test "$d" 2>&1); then bad "06 requires an e2e case"; else
   case "$out" in *E_LEVEL*) ok "06 requires an e2e case" ;; *) bad "06 requires an e2e case (wrong code: $out)" ;; esac
 fi
 
 d="$tmp_all/06-failure"; mk06 "$d"
-printf '%s\n' '<?xml version="1.0"?>' '<testsuite name="s" tests="2" failures="0" errors="0">' '  <testcase name="TC-1"><failure message="boom"/></testcase>' '  <testcase name="TC-2"/>' '</testsuite>' > "$d/06-test/junit.xml"
-if out=$(gate 06-test "$d" 2>&1); then bad "06 failure element rejected"; else
+printf '%s\n' '<?xml version="1.0"?>' '<testsuite name="s" tests="2" failures="0" errors="0">' '  <testcase name="TC-1"><failure message="boom"/></testcase>' '  <testcase name="TC-2"/>' '</testsuite>' > "$d/map-test/junit.xml"
+if out=$(gate map-test "$d" 2>&1); then bad "06 failure element rejected"; else
   case "$out" in *E_JUNIT*) ok "06 failure element rejected" ;; *) bad "06 failure element rejected (wrong code: $out)" ;; esac
 fi
 
 d="$tmp_all/06-attrs"; mk06 "$d"
-printf '%s\n' '<?xml version="1.0"?>' '<testsuite name="s" tests="2">' '  <testcase name="TC-1"/>' '  <testcase name="TC-2"/>' '</testsuite>' > "$d/06-test/junit.xml"
-if out=$(gate 06-test "$d" 2>&1); then bad "06 junit needs failures/errors attrs"; else
+printf '%s\n' '<?xml version="1.0"?>' '<testsuite name="s" tests="2">' '  <testcase name="TC-1"/>' '  <testcase name="TC-2"/>' '</testsuite>' > "$d/map-test/junit.xml"
+if out=$(gate map-test "$d" 2>&1); then bad "06 junit needs failures/errors attrs"; else
   case "$out" in *E_JUNIT*) ok "06 junit needs failures/errors attrs" ;; *) bad "06 junit needs failures/errors attrs (wrong code: $out)" ;; esac
 fi
 
 mk07() {
-  d="$1"; mkdir -p "$d/07-release"
-  printf '%s\n' '{' '  "version": "0.1.1",' '  "date": "2026-12-13",' '  "bump": "patch",' '  "canary": { "percent": 10, "duration": "1h", "metric": "errors", "threshold": "0" },' '  "rollback": { "trigger": "errors", "action": "revert", "owner": "lead" }' '}' > "$d/07-release/release.json"
-  printf '%s\n' '# Changelog' '' '## [0.1.1] - 2026-12-13' '### Fixed' '- x' > "$d/07-release/CHANGELOG.md"
+  d="$1"; mkdir -p "$d/map-release"
+  printf '%s\n' '{' '  "version": "0.1.1",' '  "date": "2026-12-13",' '  "bump": "patch",' '  "canary": { "percent": 10, "duration": "1h", "metric": "errors", "threshold": "0" },' '  "rollback": { "trigger": "errors", "action": "revert", "owner": "lead" }' '}' > "$d/map-release/release.json"
+  printf '%s\n' '# Changelog' '' '## [0.1.1] - 2026-12-13' '### Fixed' '- x' > "$d/map-release/CHANGELOG.md"
 }
 d="$tmp_all/07-ok"; mk07 "$d"
-gate 07-release "$d" >/dev/null 2>&1 && ok "07 plain release passes" || bad "07 plain release passes"
+gate map-release "$d" >/dev/null 2>&1 && ok "07 plain release passes" || bad "07 plain release passes"
 
 d="$tmp_all/07-bump"; mk07 "$d"
-sed -i 's/"bump": "patch"/"bump": "banana"/' "$d/07-release/release.json"
-if out=$(gate 07-release "$d" 2>&1); then bad "07 bump value checked"; else
+sed -i 's/"bump": "patch"/"bump": "banana"/' "$d/map-release/release.json"
+if out=$(gate map-release "$d" 2>&1); then bad "07 bump value checked"; else
   case "$out" in *E_SEMVER*) ok "07 bump value checked" ;; *) bad "07 bump value checked (wrong code: $out)" ;; esac
 fi
 
 d="$tmp_all/07-date"; mk07 "$d"
-sed -i 's/"date": "2026-12-13"/"date": "2026-13-40"/' "$d/07-release/release.json"
-if out=$(gate 07-release "$d" 2>&1); then bad "07 date must be a real date"; else
+sed -i 's/"date": "2026-12-13"/"date": "2026-13-40"/' "$d/map-release/release.json"
+if out=$(gate map-release "$d" 2>&1); then bad "07 date must be a real date"; else
   case "$out" in *E_DATE*) ok "07 date must be a real date" ;; *) bad "07 date must be a real date (wrong code: $out)" ;; esac
 fi
 
 d="$tmp_all/07-canary"; mk07 "$d"
-printf '%s\n' '{' '  "version": "0.1.1",' '  "date": "2026-12-13",' '  "bump": "patch",' '  "canary": {},' '  "rollback": { "trigger": "errors", "action": "revert", "owner": "lead" },' '  "percent": 10, "duration": "1h", "metric": "errors", "threshold": "0"' '}' > "$d/07-release/release.json"
-if out=$(gate 07-release "$d" 2>&1); then bad "07 canary keys inside canary"; else
+printf '%s\n' '{' '  "version": "0.1.1",' '  "date": "2026-12-13",' '  "bump": "patch",' '  "canary": {},' '  "rollback": { "trigger": "errors", "action": "revert", "owner": "lead" },' '  "percent": 10, "duration": "1h", "metric": "errors", "threshold": "0"' '}' > "$d/map-release/release.json"
+if out=$(gate map-release "$d" 2>&1); then bad "07 canary keys inside canary"; else
   case "$out" in *E_CANARY*) ok "07 canary keys inside canary" ;; *) bad "07 canary keys inside canary (wrong code: $out)" ;; esac
 fi
 
 mk02() {
-  d="$1"; mkdir -p "$d/02-design/adr"
-  printf '%s\n' '# Design' '' '## Background and scope' 'b' '## Goals' 'g' '## Non-goals' 'n' '## Approach' 'a' '## Alternatives' '### Alt A' 'cost is high' '### Alt B' 'cost is low' '## Cross-cutting concerns' 'c' > "$d/02-design/design.md"
-  printf '%s\n' '# ADR-001' '' 'Status: accepted' '' '## Context' 'c' '## Decision' 'd' '## Consequences' 'consequences here' > "$d/02-design/adr/001-x.md"
+  d="$1"; mkdir -p "$d/map-design/adr"
+  printf '%s\n' '# Design' '' '## Background and scope' 'b' '## Goals' 'g' '## Non-goals' 'n' '## Approach' 'a' '## Alternatives' '### Alt A' 'cost is high' '### Alt B' 'cost is low' '## Cross-cutting concerns' 'c' > "$d/map-design/design.md"
+  printf '%s\n' '# ADR-001' '' 'Status: accepted' '' '## Context' 'c' '## Decision' 'd' '## Consequences' 'consequences here' > "$d/map-design/adr/001-x.md"
 }
 d="$tmp_all/02-ok"; mk02 "$d"
-gate 02-design "$d" >/dev/null 2>&1 && ok "02 plain design passes" || bad "02 plain design passes"
+gate map-design "$d" >/dev/null 2>&1 && ok "02 plain design passes" || bad "02 plain design passes"
 
 d="$tmp_all/02-rejected"; mk02 "$d"
-sed -i 's/Status: accepted/Status: rejected/' "$d/02-design/adr/001-x.md"
-gate 02-design "$d" >/dev/null 2>&1 && ok "02 rejected ADR status accepted" || bad "02 rejected ADR status accepted"
+sed -i 's/Status: accepted/Status: rejected/' "$d/map-design/adr/001-x.md"
+gate map-design "$d" >/dev/null 2>&1 && ok "02 rejected ADR status accepted" || bad "02 rejected ADR status accepted"
 
 d="$tmp_all/02-tradeoff"; mk02 "$d"
-printf '%s\n' '# Design' '' '## Background and scope' 'b' '## Goals' 'g' '## Non-goals' 'n' '## Approach' 'a' '## Alternatives' '### Alt A' 'plain' '### Alt B' 'plain' '## Cross-cutting concerns' 'c' > "$d/02-design/design.md"
-if out=$(gate 02-design "$d" 2>&1); then bad "02 alternatives need trade-off"; else
+printf '%s\n' '# Design' '' '## Background and scope' 'b' '## Goals' 'g' '## Non-goals' 'n' '## Approach' 'a' '## Alternatives' '### Alt A' 'plain' '### Alt B' 'plain' '## Cross-cutting concerns' 'c' > "$d/map-design/design.md"
+if out=$(gate map-design "$d" 2>&1); then bad "02 alternatives need trade-off"; else
   case "$out" in *E_ALT*) ok "02 alternatives need trade-off" ;; *) bad "02 alternatives need trade-off (wrong code: $out)" ;; esac
 fi
 
 mk03() {
-  d="$1"; mkdir -p "$d/03-plan" "$d/02-design/adr"
-  printf '%s\n' '# Stories' '' '### STORY-1 x' '- Acceptance: works' '- Estimate: 3d' '- ADR-001' > "$d/03-plan/stories.md"
-  printf '%s\n' '# Milestones' '' '## M1 - 2026-12-20' '- ship it' > "$d/03-plan/milestones.md"
-  printf '%s\n' '# ADR-001' 'Status: accepted' '## Context' 'c' '## Decision' 'd' '## Consequences' 'c' > "$d/02-design/adr/001-x.md"
+  d="$1"; mkdir -p "$d/map-plan" "$d/map-design/adr"
+  printf '%s\n' '# Stories' '' '### STORY-1 x' '- Acceptance: works' '- Estimate: 3d' '- ADR-001' > "$d/map-plan/stories.md"
+  printf '%s\n' '# Milestones' '' '## M1 - 2026-12-20' '- ship it' > "$d/map-plan/milestones.md"
+  printf '%s\n' '# ADR-001' 'Status: accepted' '## Context' 'c' '## Decision' 'd' '## Consequences' 'c' > "$d/map-design/adr/001-x.md"
 }
 d="$tmp_all/03-ok"; mk03 "$d"
-gate 03-plan "$d" >/dev/null 2>&1 && ok "03 plain plan passes" || bad "03 plain plan passes"
+gate map-plan "$d" >/dev/null 2>&1 && ok "03 plain plan passes" || bad "03 plain plan passes"
 
 d="$tmp_all/03-date"; mk03 "$d"
-printf '%s\n' '# Milestones' '' 'We aim for 2026-12-20 somehow' > "$d/03-plan/milestones.md"
-if out=$(gate 03-plan "$d" 2>&1); then bad "03 milestone needs a dated entry"; else
+printf '%s\n' '# Milestones' '' 'We aim for 2026-12-20 somehow' > "$d/map-plan/milestones.md"
+if out=$(gate map-plan "$d" 2>&1); then bad "03 milestone needs a dated entry"; else
   case "$out" in *E_DATE*) ok "03 milestone needs a dated entry" ;; *) bad "03 milestone needs a dated entry (wrong code: $out)" ;; esac
 fi
 
 mk04() {
-  d="$1"; mkdir -p "$d/04-build"
-  printf '%s\n' '# Build' '- commit: HEAD' '- lockfile: none' '- Build command: bash gates/all.sh' '- release id: test' > "$d/04-build/build.md"
+  d="$1"; mkdir -p "$d/map-build"
+  printf '%s\n' '# Build' '- commit: HEAD' '- lockfile: none' '- Build command: bash gates/all.sh' '- release id: test' > "$d/map-build/build.md"
 }
 d="$tmp_all/04-ok"; mk04 "$d"
-gate 04-build "$d" >/dev/null 2>&1 && ok "04 plain build passes" || bad "04 plain build passes"
+gate map-build "$d" >/dev/null 2>&1 && ok "04 plain build passes" || bad "04 plain build passes"
 
 d="$tmp_all/04-short"; mk04 "$d"
-sed -i 's/- commit: .*/- commit: 0123456/' "$d/04-build/build.md"
-if out=$(gate 04-build "$d" 2>&1); then bad "04 commit needs 40 hex or HEAD"; else
+sed -i 's/- commit: .*/- commit: 0123456/' "$d/map-build/build.md"
+if out=$(gate map-build "$d" 2>&1); then bad "04 commit needs 40 hex or HEAD"; else
   case "$out" in *E_COMMIT*) ok "04 commit needs 40 hex or HEAD" ;; *) bad "04 commit needs 40 hex or HEAD (wrong code: $out)" ;; esac
 fi
 
 d="$tmp_all/04-missing"; mk04 "$d"
-sed -i 's/- commit: HEAD/- commit: 0123456789abcdef0123456789abcdef01234567/' "$d/04-build/build.md"
-if out=$(gate 04-build "$d" 2>&1); then bad "04 commit must exist"; else
+sed -i 's/- commit: HEAD/- commit: 0123456789abcdef0123456789abcdef01234567/' "$d/map-build/build.md"
+if out=$(gate map-build "$d" 2>&1); then bad "04 commit must exist"; else
   case "$out" in *E_COMMIT*) ok "04 commit must exist" ;; *) bad "04 commit must exist (wrong code: $out)" ;; esac
 fi
 
 d="$tmp_all/04-lock"; mk04 "$d"
-sed -i 's/- lockfile: none/- lockfile: package-lock.json/' "$d/04-build/build.md"
-if out=$(gate 04-build "$d" 2>&1); then bad "04 lockfile must exist"; else
+sed -i 's/- lockfile: none/- lockfile: package-lock.json/' "$d/map-build/build.md"
+if out=$(gate map-build "$d" 2>&1); then bad "04 lockfile must exist"; else
   case "$out" in *E_FILE*) ok "04 lockfile must exist" ;; *) bad "04 lockfile must exist (wrong code: $out)" ;; esac
 fi
 
 mk09() {
-  d="$1"; mkdir -p "$d/09-retro"
-  printf '%s\n' '# Postmortem' '' '## Summary' 's' '## Impact' 'i' '## Root cause' 'r' '## Trigger' 't' '## Response' 'r' '## Detection' 'd' '## Action items' '| Action | Owner | Status |' '| --- | --- | --- |' '| fix it | lead | DONE |' '| verify it | lead | TODO |' '## Lessons' 'l' '## Timeline' '- 2026-12-13T15:20Z fail' '- 2026-12-13T15:45Z fixed' > "$d/09-retro/postmortem-001.md"
-  printf 'see postmortem-001.md\n' > "$d/09-retro/next-cycle-input.md"
-  printf '# Retro\nworked\n' > "$d/09-retro/retro-retro.md"
+  d="$1"; mkdir -p "$d/map-retro"
+  printf '%s\n' '# Postmortem' '' '## Summary' 's' '## Impact' 'i' '## Root cause' 'r' '## Trigger' 't' '## Response' 'r' '## Detection' 'd' '## Action items' '| Action | Owner | Status |' '| --- | --- | --- |' '| fix it | lead | DONE |' '| verify it | lead | TODO |' '## Lessons' 'l' '## Timeline' '- 2026-12-13T15:20Z fail' '- 2026-12-13T15:45Z fixed' > "$d/map-retro/postmortem-001.md"
+  printf 'see postmortem-001.md\n' > "$d/map-retro/next-cycle-input.md"
+  printf '# Retro\nworked\n' > "$d/map-retro/retro-retro.md"
 }
 d="$tmp_all/09-ok"; mk09 "$d"
-gate 09-retro "$d" >/dev/null 2>&1 && ok "09 plain retro passes" || bad "09 plain retro passes"
+gate map-retro "$d" >/dev/null 2>&1 && ok "09 plain retro passes" || bad "09 plain retro passes"
 
 d="$tmp_all/09-actions"; mk09 "$d"
-sed -i 's/| fix it | lead | DONE |/DONE fix it (no table)/' "$d/09-retro/postmortem-001.md"
-if out=$(gate 09-retro "$d" 2>&1); then bad "09 action rows must be table rows"; else
+sed -i 's/| fix it | lead | DONE |/DONE fix it (no table)/' "$d/map-retro/postmortem-001.md"
+if out=$(gate map-retro "$d" 2>&1); then bad "09 action rows must be table rows"; else
   case "$out" in *E_ACTION*) ok "09 action rows must be table rows" ;; *) bad "09 action rows must be table rows (wrong code: $out)" ;; esac
 fi
 
 
 mk01() {
-  d="$1"; mkdir -p "$d/01-discover"
-  printf '%s\n' '# Problem statement' '' '## Customer' 'c' '## Problem' 'p' '## Existing alternatives' 'a' '## Differentiation' 'd' '## Evidence' '- https://example.com/issue/1' '## Success criteria' 's' '## Non-goals' 'n' > "$d/01-discover/problem-statement.md"
+  d="$1"; mkdir -p "$d/map-discover"
+  printf '%s\n' '# Problem statement' '' '## Customer' 'c' '## Problem' 'p' '## Existing alternatives' 'a' '## Differentiation' 'd' '## Evidence' '- https://example.com/issue/1' '## Success criteria' 's' '## Non-goals' 'n' > "$d/map-discover/problem-statement.md"
 }
 d="$tmp_all/01-ok"; mk01 "$d"
-gate 01-discover "$d" >/dev/null 2>&1 && ok "01 plain statement passes" || bad "01 plain statement passes"
+gate map-discover "$d" >/dev/null 2>&1 && ok "01 plain statement passes" || bad "01 plain statement passes"
 
 d="$tmp_all/01-ng"; mk01 "$d"
-sed -i 's/^n$/not for everyone: internal teams only/' "$d/01-discover/problem-statement.md"
-gate 01-discover "$d" >/dev/null 2>&1 && ok "01 too-broad scan ignores Non-goals" || bad "01 too-broad scan ignores Non-goals"
+sed -i 's/^n$/not for everyone: internal teams only/' "$d/map-discover/problem-statement.md"
+gate map-discover "$d" >/dev/null 2>&1 && ok "01 too-broad scan ignores Non-goals" || bad "01 too-broad scan ignores Non-goals"
 
 d="$tmp_all/01-broad"; mk01 "$d"
-sed -i 's/^p$/this helps everyone/' "$d/01-discover/problem-statement.md"
-if out=$(gate 01-discover "$d" 2>&1); then bad "01 broad statement in Problem"; else
+sed -i 's/^p$/this helps everyone/' "$d/map-discover/problem-statement.md"
+if out=$(gate map-discover "$d" 2>&1); then bad "01 broad statement in Problem"; else
   case "$out" in *E_TOO_BROAD*) ok "01 broad statement in Problem" ;; *) bad "01 broad statement in Problem (wrong code: $out)" ;; esac
 fi
 
 d="$tmp_all/02-nodecision"; mk02 "$d"
-printf '%s\n' '# ADR-001' '' 'Status: accepted' '' '## Context' 'c' '## Consequences' 'x' > "$d/02-design/adr/001-x.md"
-if out=$(gate 02-design "$d" 2>&1); then bad "02 ADR needs Decision section"; else
+printf '%s\n' '# ADR-001' '' 'Status: accepted' '' '## Context' 'c' '## Consequences' 'x' > "$d/map-design/adr/001-x.md"
+if out=$(gate map-design "$d" 2>&1); then bad "02 ADR needs Decision section"; else
   case "$out" in *E_ADR*) ok "02 ADR needs Decision section" ;; *) bad "02 ADR needs Decision section (wrong code: $out)" ;; esac
 fi
 
 d="$tmp_all/03-ghost"; mk03 "$d"
-sed -i 's/- ADR-001/- ADR-001\n- ADR-999/' "$d/03-plan/stories.md"
-printf '%s\n' '# ADR-001' 'Status: accepted' '## Context' 'c' '## Decision' 'not ADR 999 here: 999 appears in prose' '## Consequences' 'c' > "$d/02-design/adr/001-x.md"
-if out=$(gate 03-plan "$d" 2>&1); then bad "03 ADR ref must match a file"; else
+sed -i 's/- ADR-001/- ADR-001\n- ADR-999/' "$d/map-plan/stories.md"
+printf '%s\n' '# ADR-001' 'Status: accepted' '## Context' 'c' '## Decision' 'not ADR 999 here: 999 appears in prose' '## Consequences' 'c' > "$d/map-design/adr/001-x.md"
+if out=$(gate map-plan "$d" 2>&1); then bad "03 ADR ref must match a file"; else
   case "$out" in *E_ADRREF*) ok "03 ADR ref must match a file" ;; *) bad "03 ADR ref must match a file (wrong code: $out)" ;; esac
 fi
 
 d="$tmp_all/05-changes"; mk05 "$d"
-sed -i 's/- Verdict: approved/- Verdict: changes-requested/' "$d/05-review/review.md"
-if out=$(gate 05-review "$d" 2>&1); then bad "05 changes-requested blocks advance"; else
+sed -i 's/- Verdict: approved/- Verdict: changes-requested/' "$d/map-review/review.md"
+if out=$(gate map-review "$d" 2>&1); then bad "05 changes-requested blocks advance"; else
   case "$out" in *E_VERDICT*) ok "05 changes-requested blocks advance" ;; *) bad "05 changes-requested blocks advance (wrong code: $out)" ;; esac
 fi
 
 stale_id="zz-regression-$(date +%s)"
-mkdir -p "changes/$stale_id/02-design"
-printf '{"id": "%s", "phase": "01-discover", "updated": "2026-12-13T00:00:00Z"}\n' "$stale_id" > "changes/$stale_id/state.json"
-printf 'junk\n' > "changes/$stale_id/02-design/design.md"
+mkdir -p "changes/$stale_id/map-design"
+printf '{"id": "%s", "phase": "map-discover", "updated": "2026-12-13T00:00:00Z"}\n' "$stale_id" > "changes/$stale_id/state.json"
+printf 'junk\n' > "changes/$stale_id/map-design/design.md"
 if out=$(bash bin/lifecycle.sh check "$stale_id" 2>&1); then bad "stale state fails"; else
   case "$out" in *E_STALE*) ok "stale state carries E_STALE" ;; *) bad "stale state carries E_STALE (got: $out)" ;; esac
 fi

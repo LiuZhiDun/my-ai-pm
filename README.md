@@ -12,9 +12,9 @@ Skills follow the Agent Skills specification: https://agentskills.io/specificati
 
 | Layer | Location | Purpose |
 |---|---|---|
-| Capability | `skills/0N-*/SKILL.md` | how to do this stage |
+| Capability | `skills/map-*/SKILL.md` | how to do this stage |
 | State | `changes/<id>/state.json` | where you are |
-| Verification | `gates/`, `skills/0N-*/gates/` | whether it is done (`exit 0/1`) |
+| Verification | `gates/`, `skills/map-*/gates/` | whether it is done (`exit 0/1`) |
 
 ## Quick start
 
@@ -72,16 +72,16 @@ This section is host plumbing only: the conventions and gates above do not depen
 <!-- skills:start -->
 | Directory | Status | Purpose |
 |---|---|---|
-| [00-lifecycle](skills/00-lifecycle/) | draft | route: read state, report the stage, print one next command |
-| [01-discover](skills/01-discover/) | draft | turn a one-line idea into a testable problem statement |
-| [02-design](skills/02-design/) | draft | approach, alternatives, cross-cutting concerns and ADRs |
-| [03-plan](skills/03-plan/) | draft | split work into stories, milestones and estimates |
-| [04-build](skills/04-build/) | draft | commits, reproducible builds and dependency locks |
-| [05-review](skills/05-review/) | draft | review path, independence and risk levels |
-| [06-test](skills/06-test/) | draft | test levels, criteria, entry and exit rules |
-| [07-release](skills/07-release/) | draft | versioning, changelog, canary and rollback |
-| [08-operate](skills/08-operate/) | draft | SLOs, error-budget policy, alerts and incidents |
-| [09-retro](skills/09-retro/) | draft | retrospectives, action items and next-cycle input |
+| [map-lifecycle](skills/map-lifecycle/) | draft | route: read state, report the stage, print one next command |
+| [map-discover](skills/map-discover/) | draft | turn a one-line idea into a testable problem statement |
+| [map-design](skills/map-design/) | draft | approach, alternatives, cross-cutting concerns and ADRs |
+| [map-plan](skills/map-plan/) | draft | split work into stories, milestones and estimates |
+| [map-build](skills/map-build/) | draft | commits, reproducible builds and dependency locks |
+| [map-review](skills/map-review/) | draft | review path, independence and risk levels |
+| [map-test](skills/map-test/) | draft | test levels, criteria, entry and exit rules |
+| [map-release](skills/map-release/) | draft | versioning, changelog, canary and rollback |
+| [map-operate](skills/map-operate/) | draft | SLOs, error-budget policy, alerts and incidents |
+| [map-retro](skills/map-retro/) | draft | retrospectives, action items and next-cycle input |
 <!-- skills:end -->
 
 ## The nine stages
