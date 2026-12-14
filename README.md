@@ -26,6 +26,14 @@ bash scripts/preflight.sh     # gates + clean tree + optional sync; Windows: pow
 bash bin/lifecycle.sh status  # current stage; prints the start command when idle
 ```
 
+## Use it in another repository
+
+```bash
+bash scripts/bootstrap-suite.sh --target ../my-project
+```
+
+The script copies `bin/lifecycle.sh`, `skills/` and `docs/LIFECYCLE.md`, appends `changes/` to `.gitignore`, and adds a lifecycle section to `AGENTS.md`. Existing files are left untouched unless `--force` is given. In the target repository, start with `bash bin/lifecycle.sh status`.
+
 ## Preflight
 
 `scripts/preflight.sh` (Bash: Linux, macOS, WSL, Git Bash) and `scripts/preflight.ps1` (PowerShell 5.1+) are mirrors of each other. Both run the gates, require a clean working tree, and optionally compare the deployment copy:
