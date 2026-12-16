@@ -10,6 +10,8 @@ metadata:
 
 Route the work. Do not do any stage's job here.
 
+Engineering standards baseline: see `docs/STANDARDS.md` — selected in `map-design` (`Standards baseline`) and applied in every later stage.
+
 ## Trigger
 
 - Starting any task in this repository.

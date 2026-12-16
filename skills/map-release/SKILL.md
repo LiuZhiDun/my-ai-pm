@@ -8,6 +8,8 @@ metadata:
 
 # map-release
 
+Engineering standards baseline: see `docs/STANDARDS.md` — selected in `map-design` (`Standards baseline`) and applied in every later stage.
+
 ## Trigger
 
 - Tests pass and the change is ready for users.

@@ -8,6 +8,8 @@ metadata:
 
 # map-design
 
+Engineering standards baseline: see `docs/STANDARDS.md` — selected in `map-design` (`Standards baseline`) and applied in every later stage.
+
 ## Trigger
 
 - `map-discover/problem-statement.md` passed its gate.

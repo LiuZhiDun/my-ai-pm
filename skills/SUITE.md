@@ -2,6 +2,8 @@
 
 Routing index for the nine-stage lifecycle. Keep this file small: it is loaded on every turn.
 
+Engineering standards baseline: see `docs/STANDARDS.md` — selected in `map-design` (`Standards baseline`) and applied in every later stage.
+
 ## Loading rules
 
 1. Read `AGENTS.md` first. It points here.

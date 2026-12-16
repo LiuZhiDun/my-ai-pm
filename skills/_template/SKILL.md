@@ -10,6 +10,8 @@ metadata:
 
 One paragraph: what this stage owns and what it must not do.
 
+Engineering standards baseline: see `docs/STANDARDS.md` — selected in `map-design` (`Standards baseline`) and applied in every later stage.
+
 ## Trigger
 
 - When this stage starts.

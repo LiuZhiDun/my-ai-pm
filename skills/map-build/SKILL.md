@@ -8,6 +8,8 @@ metadata:
 
 # map-build
 
+Engineering standards baseline: see `docs/STANDARDS.md` — selected in `map-design` (`Standards baseline`) and applied in every later stage.
+
 ## Trigger
 
 - `map-plan/stories.md` passed its gate.

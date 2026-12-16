@@ -8,6 +8,8 @@ metadata:
 
 # map-test
 
+Engineering standards baseline: see `docs/STANDARDS.md` — selected in `map-design` (`Standards baseline`) and applied in every later stage.
+
 ## Trigger
 
 - A review verdict is approved.

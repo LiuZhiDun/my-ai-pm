@@ -8,6 +8,8 @@ metadata:
 
 # map-discover
 
+Engineering standards baseline: see `docs/STANDARDS.md` — selected in `map-design` (`Standards baseline`) and applied in every later stage.
+
 ## Trigger
 
 - The request is one sentence ("build X") with no stated user, problem or success measure.
