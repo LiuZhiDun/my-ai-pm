@@ -83,7 +83,7 @@ This section is host plumbing only: the conventions and gates above do not depen
 |---|---|---|
 | [map-lifecycle](skills/map-lifecycle/) | draft | route: read state, report the stage, print one next command |
 | [map-discover](skills/map-discover/) | draft | turn a one-line idea into a testable problem statement |
-| [map-design](skills/map-design/) | draft | approach, alternatives, cross-cutting concerns and ADRs |
+| [map-design](skills/map-design/) | draft | approach, alternatives, cross-cutting concerns, standards baseline and ADRs |
 | [map-plan](skills/map-plan/) | draft | split work into stories, milestones and estimates |
 | [map-build](skills/map-build/) | draft | commits, reproducible builds and dependency locks |
 | [map-review](skills/map-review/) | draft | review path, independence and risk levels |

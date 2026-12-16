@@ -16,7 +16,7 @@ Routing index for the nine-stage lifecycle. Keep this file small: it is loaded o
 |---|---|---|
 | entry | `map-lifecycle/SKILL.md` | route: state, stage, next command |
 | 01 | `map-discover/SKILL.md` | problem and evidence |
-| 02 | `map-design/SKILL.md` | approach and ADRs |
+| 02 | `map-design/SKILL.md` | approach, standards baseline and ADRs |
 | 03 | `map-plan/SKILL.md` | stories and milestones |
 | 04 | `map-build/SKILL.md` | commits and builds |
 | 05 | `map-review/SKILL.md` | independent review |

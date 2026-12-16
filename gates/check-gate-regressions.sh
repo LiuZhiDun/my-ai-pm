@@ -141,10 +141,9 @@ if out=$(gate map-design "$d" 2>&1); then bad "02 yes row needs a standard"; els
 fi
 
 d="$tmp_all/02-baseline-no-reason"; mk02 "$d"
-sed -i 's/| no personal data$//' "$d/map-design/design.md"
-sed -i 's/^- privacy | no | N\/A |$/- privacy | no | N\/A |/' "$d/map-design/design.md"
+sed -i 's/| no personal data$/|/' "$d/map-design/design.md"
 if out=$(gate map-design "$d" 2>&1); then bad "02 no row needs a reason"; else
-  case "$out" in *E_STANDARD*) ok "02 no row needs a reason" ;; *) bad "02 no row needs a reason (wrong code: $out)" ;; esac
+  case "$out" in *"no row needs a reason"*) ok "02 no row needs a reason" ;; *) bad "02 no row needs a reason (wrong reason: $out)" ;; esac
 fi
 
 d="$tmp_all/02-baseline-applies"; mk02 "$d"

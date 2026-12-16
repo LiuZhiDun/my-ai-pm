@@ -23,7 +23,7 @@ metadata:
 1. Choose the path: small diff full read, large diff file by file, risky change design review first.
 2. Confirm the author is not the reviewer.
 3. Assign the risk level; high risk needs two reviewers.
-4. Check that the codes changes respect the standards chosen in the design's `Standards baseline` and note any mismatch.
+4. Check that the code changes respect the standards chosen in the design's `Standards baseline` and note any mismatch.
 5. Record what was checked and what was assumed.
 6. Write the verdict: `approved` advances to map-test; `changes-requested` stays in 05 and the gate keeps failing until the findings are fixed and re-reviewed.
 

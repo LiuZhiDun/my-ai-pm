@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
-# map-design gate: six sections, at least two alternatives with trade-offs, ADR status and consequences.
+# map-design gate: seven sections, at least two alternatives with trade-offs, ADR status and consequences.
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
 . "$ROOT/skills/_shared/gate-lib.sh"
