@@ -48,7 +48,7 @@ part of `map-review`; implementation evidence stays in later stage artifacts.
 
 Each gate prints `FAIL [CODE] message` on stderr and exits 1:
 
-`E_FILE`, `E_SECTION`, `E_FIELD`, `E_EVIDENCE`, `E_EMPTY`, `E_TOO_BROAD`, `E_ALT`, `E_ADR`, `E_STANDARD`, `E_STORY`, `E_ESTIMATE`, `E_DATE`, `E_ADRREF`, `E_COMMIT`, `E_SELF_APPROVE`, `E_RISK`, `E_HIGH_RISK`, `E_VERDICT`, `E_TC`, `E_LEVEL`, `E_JUNIT`, `E_SEMVER`, `E_CANARY`, `E_ROLLBACK`, `E_CHANGELOG`, `E_SLO`, `E_BUDGET`, `E_ALERT`, `E_ACTION`, `E_TIMELINE`, `E_HANDOFF`, `E_STALE`, `E_GATE`, `E_DEMO`, `E_LICENSE`, `E_SPDX`, `E_SECRET`, `E_CRLF`, `E_SYNTAX`, `E_FRONTMATTER`, `E_NAME`, `E_DESC`, `E_TOO_LONG`, `E_SELFCHECK`, `E_STATUS`, `E_ATTRIBUTION`, `E_DRIFT`, `E_DOC`, `E_STATE`.
+`E_FILE`, `E_SECTION`, `E_FIELD`, `E_EVIDENCE`, `E_EMPTY`, `E_TOO_BROAD`, `E_ALT`, `E_ADR`, `E_STANDARD`, `E_STORY`, `E_ESTIMATE`, `E_DATE`, `E_ADRREF`, `E_COMMIT`, `E_SELF_APPROVE`, `E_RISK`, `E_HIGH_RISK`, `E_VERDICT`, `E_TC`, `E_LEVEL`, `E_JUNIT`, `E_SEMVER`, `E_CANARY`, `E_ROLLBACK`, `E_CHANGELOG`, `E_SLO`, `E_BUDGET`, `E_ALERT`, `E_ACTION`, `E_TIMELINE`, `E_HANDOFF`, `E_STALE`, `E_GATE`, `E_DEMO`, `E_LICENSE`, `E_SPDX`, `E_SECRET`, `E_CRLF`, `E_SYNTAX`, `E_FRONTMATTER`, `E_NAME`, `E_DESC`, `E_TOO_LONG`, `E_SELFCHECK`, `E_STATUS`, `E_ATTRIBUTION`, `E_DRIFT`, `E_DOC`, `E_STATE`, `E_WORKFLOW`, `E_RELEASE`.
 
 ## Repository gates
 
@@ -61,6 +61,7 @@ Each gate prints `FAIL [CODE] message` on stderr and exits 1:
 | `gates/check-demo.sh` | every stage gate passes on `examples/demo-001` |
 | `gates/check-gate-regressions.sh` | every stage gate keeps its contract: valid artifacts pass, mutated artifacts fail with the documented `E_*` code |
 | `gates/check-error-codes.sh` | every `E_*` code emitted by the gates or lifecycle is documented (else `E_DOC`) |
+| `gates/check-workflows.sh` | CI/release workflow triggers, least-privilege permissions, preflight and release-helper contract, offline release-helper create/edit/error tests (`E_WORKFLOW`, `E_RELEASE`) |
 | `gates/all.sh` | runs all of the above |
 
 ## For agents

@@ -24,6 +24,15 @@ If a new external link appears in any Markdown file, register it here first; `ga
 | Own repository advisory page | https://github.com/LiuZhiDun/my-ai-pm/security/advisories/new | Own repository (MIT) | security reporting |
 | GitHub Actions badge (ci.yml) | https://github.com/LiuZhiDun/my-ai-pm/actions/workflows/ci.yml/badge.svg | Own repository (MIT) | CI status badge |
 
+## GitHub workflow sources (docs/GITHUB.md)
+
+| Source | URL | License class | Used for |
+|---|---|---|---|
+| GitHub repository visibility documentation | https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility | CC-BY-4.0 | making the repository public |
+| GitHub pull requests documentation | https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests | CC-BY-4.0 | contributor pull-request flow |
+| GitHub protected branches documentation | https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches | CC-BY-4.0 | branch protection setup |
+| GitHub releases documentation | https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository | CC-BY-4.0 | tag-driven release flow |
+
 ## Standards baseline sources (docs/STANDARDS.md)
 
 | Source | URL | License class | Used for |

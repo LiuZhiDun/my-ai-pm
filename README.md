@@ -61,10 +61,12 @@ This section is host plumbing only: the conventions and gates above do not depen
 .
 ├── AGENTS.md            # hard rules for agents (read first)
 ├── CONTRIBUTING.md      # how to add or change a stage skill
+├── .github/             # CI, release workflow and pull request template
 ├── bin/lifecycle.sh     # status / next / start / check / advance
-├── scripts/             # install helpers
+├── scripts/             # install and release helpers
 ├── docs/
 │   ├── LIFECYCLE.md     # nine-stage contract: inputs, artifacts, gates
+│   ├── GITHUB.md        # public repository, Actions, branch protection and PR setup
 │   ├── STANDARDS.md     # curated seven-domain engineering standards baseline
 │   └── ATTRIBUTION.md   # external sources and licenses
 ├── examples/demo-001/   # synthetic run that passes all nine stage gates
@@ -114,6 +116,8 @@ Every stage's inputs, artifacts and gate conditions live in [docs/LIFECYCLE.md](
 ## Continuous integration
 
 `.github/workflows/ci.yml` runs `bash gates/all.sh` on every push and pull request. A red run blocks release.
+
+`.github/workflows/release.yml` runs on `v*` tags, runs `bash scripts/preflight.sh`, and creates or updates the GitHub Release from `docs/releases/<tag>.md` through `scripts/publish-release.sh`. See [docs/GITHUB.md](docs/GITHUB.md) for public repository, Actions token, branch protection and pull-request setup.
 
 ## Security
 
