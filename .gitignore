@@ -4,3 +4,5 @@ changes/*
 .tmp/
 *.tmp
 .DS_Store
+# Archived historical material is not part of the active tree.
+docs/archive/
