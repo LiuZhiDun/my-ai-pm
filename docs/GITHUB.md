@@ -39,7 +39,7 @@ Under **Settings -> Code and automation -> Actions -> General**:
 
 - **Actions permissions**: allow GitHub Actions (the repository uses only `actions/checkout@v4`).
 - **Workflow permissions**: keep the default read-only if you prefer least privilege; the release workflow explicitly requests `contents: write`. If the first release run fails at `gh release create` with HTTP 403, switch **Workflow permissions** to **Read and write permissions** and save.
-- **Fork pull request workflows**: choose **Require approval for first-time contributors** or **Require approval for all outside collaborators** so workflows from forks wait for maintainer approval.
+- **Approval for running fork pull request workflows from contributors**: choose **Require approval for first-time contributors** or **Require approval for all external contributors** so workflows from forks wait for maintainer approval. This repository uses **Require approval for all external contributors**.
 - Save the settings.
 
 The release workflow uses the built-in `GITHUB_TOKEN`; no repository secrets need to be created. Workflow reference: [GitHub Actions documentation](https://docs.github.com/actions).
