@@ -32,7 +32,7 @@ bash bin/lifecycle.sh status  # current stage; prints the start command when idl
 bash scripts/bootstrap-suite.sh --target ../my-project
 ```
 
-The script copies `bin/lifecycle.sh`, `skills/` and `docs/LIFECYCLE.md`, appends `changes/` to `.gitignore`, and adds a lifecycle section to `AGENTS.md`. Existing files are left untouched unless `--force` is given. In the target repository, start with `bash bin/lifecycle.sh status`.
+The script copies `bin/lifecycle.sh`, `skills/`, `docs/LIFECYCLE.md` and `docs/STANDARDS.md`, appends `changes/` to `.gitignore`, and adds a lifecycle section to `AGENTS.md`. Existing files are left untouched unless `--force` is given. In the target repository, start with `bash bin/lifecycle.sh status`.
 
 ## Preflight
 
@@ -65,6 +65,7 @@ This section is host plumbing only: the conventions and gates above do not depen
 ├── scripts/             # install helpers
 ├── docs/
 │   ├── LIFECYCLE.md     # nine-stage contract: inputs, artifacts, gates
+│   ├── STANDARDS.md     # curated seven-domain engineering standards baseline
 │   └── ATTRIBUTION.md   # external sources and licenses
 ├── examples/demo-001/   # synthetic run that passes all nine stage gates
 ├── gates/               # repository-level checks
@@ -95,6 +96,10 @@ This section is host plumbing only: the conventions and gates above do not depen
 ## The nine stages
 
 Every stage's inputs, artifacts and gate conditions live in [docs/LIFECYCLE.md](docs/LIFECYCLE.md). All skills are `draft`: complete structure and runnable gates, but not yet exercised twice on real work.
+
+## Engineering standards baseline
+
+[docs/STANDARDS.md](docs/STANDARDS.md) curates public standards and vendor guidance into seven domains: `coding`, `security`, `quality`, `privacy`, `opensource`, `design` and `crypto`. Every `map-design` artifact records a `Standards baseline` with one `domain | yes|no | standard | reason` row per domain, so a design states which standards apply and why the others do not. The design gate checks the format and completeness (`E_STANDARD`); selection quality is reviewed by a human or agent reviewer. The baseline is a starting point, not legal or certification advice.
 
 ## Design principles
 

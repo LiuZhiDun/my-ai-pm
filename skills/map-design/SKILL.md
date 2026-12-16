@@ -25,12 +25,14 @@ metadata:
 3. Sketch the approach; name the main components and data flows.
 4. Write at least two alternatives, each as a `###` subsection with cost and risk.
 5. List cross-cutting concerns: security, privacy, performance, rollback.
-6. Record every irreversible decision as an ADR under `map-design/adr/NNNN-*.md`.
+6. Add a `## Standards baseline` section with one `- domain | yes|no | standard | reason` row for each of the seven domains in `docs/STANDARDS.md`: `coding`, `security`, `quality`, `privacy`, `opensource`, `design`, `crypto`.
+7. Record every irreversible decision as an ADR under `map-design/adr/NNNN-*.md`.
 
 ## Criteria
 
-- `map-design/design.md` has sections Background and scope, Goals, Non-goals, Approach, Alternatives, Cross-cutting concerns (else `E_SECTION`).
+- `map-design/design.md` has sections Background and scope, Goals, Non-goals, Approach, Alternatives, Cross-cutting concerns, Standards baseline (else `E_SECTION`).
 - Alternatives has at least two `###` subsections and one trade-off word (`trade-off`, `cost`, `drawback`) (else `E_ALT`).
+- Standards baseline has exactly seven unique domain rows; `applies` is `yes` or `no`; a `yes` row names a concrete standard or control (not empty, `-` or `N/A`); a `no` row has a non-empty reason (else `E_STANDARD`).
 - Every ADR has context, decision, and `Status: proposed|accepted|rejected|superseded` (else `E_ADR`).
 
 ## Counter-examples
@@ -38,6 +40,7 @@ metadata:
 - One "approach" with no alternative, so the decision cannot be reviewed.
 - ADR status missing or written as prose in the body.
 - Cross-cutting concerns listed as "none".
+- Standards baseline left out, a domain invented or duplicated, or every domain marked `yes` without naming a standard.
 
 ## Self-check
 
@@ -49,3 +52,4 @@ bash skills/map-design/gates/check-artifacts.sh changes/<id>
 
 - 2026-12-13 created.
 - 2026-12-14 renamed from 02-design.
+- 2026-12-16 added the seven-domain standards baseline and `E_STANDARD`.

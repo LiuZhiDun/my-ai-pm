@@ -7,7 +7,7 @@
 #   bash scripts/bootstrap-suite.sh --target DIR [--force]
 #
 # Copies the runtime pieces a host repository needs:
-#   bin/lifecycle.sh, skills/ (all map-* skills), docs/LIFECYCLE.md
+#   bin/lifecycle.sh, skills/ (all map-* skills), docs/LIFECYCLE.md, docs/STANDARDS.md
 # Appends a "changes/" ignore rule and an AGENTS.md section (idempotent).
 # Existing files are left untouched unless --force is given.
 
@@ -72,6 +72,7 @@ copy_tree() {
 copy_tree bin
 copy_tree skills
 copy_file docs/LIFECYCLE.md
+copy_file docs/STANDARDS.md
 
 gi="$target/.gitignore"
 if [ ! -f "$gi" ]; then
@@ -87,7 +88,7 @@ if [ ! -f "$agents" ] || ! grep -qF "$marker" "$agents"; then
   {
     printf '\n## Lifecycle suite (map-*)\n\n'
     printf '%s\n' "$marker"
-    printf 'This repository runs the nine-stage lifecycle suite: rules in `docs/LIFECYCLE.md`, skills in `skills/map-*`.\n\n'
+    printf 'This repository runs the nine-stage lifecycle suite: rules in `docs/LIFECYCLE.md`, standards baseline in `docs/STANDARDS.md`, skills in `skills/map-*`.\n\n'
     printf '%s\n' '- Before any action run `bash bin/lifecycle.sh status`; with no change in progress use the printed `start` command, never invent artifacts.'
     printf '%s\n' '- A stage is done only when `bash bin/lifecycle.sh check <id>` exits 0; then run `advance`.' 
     printf '%s\n' '- Missing `changes/<id>/state.json`: `bash bin/lifecycle.sh adopt <id>` rebuilds it from existing artifacts.'

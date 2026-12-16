@@ -110,18 +110,55 @@ fi
 
 mk02() {
   d="$1"; mkdir -p "$d/map-design/adr"
-  printf '%s\n' '# Design' '' '## Background and scope' 'b' '## Goals' 'g' '## Non-goals' 'n' '## Approach' 'a' '## Alternatives' '### Alt A' 'cost is high' '### Alt B' 'cost is low' '## Cross-cutting concerns' 'c' > "$d/map-design/design.md"
+  printf '%s\n' '# Design' '' '## Background and scope' 'b' '## Goals' 'g' '## Non-goals' 'n' '## Approach' 'a' '## Alternatives' '### Alt A' 'cost is high' '### Alt B' 'cost is low' '## Cross-cutting concerns' 'c' '## Standards baseline' '- coding | yes | style guide | code changes' '- security | yes | ASVS | input handling' '- quality | yes | ISO 29119 | tests' '- privacy | no | N/A | no personal data' '- opensource | yes | SPDX | attribution' '- design | yes | ADR | bounded decision' '- crypto | no | N/A | no secrets' > "$d/map-design/design.md"
   printf '%s\n' '# ADR-001' '' 'Status: accepted' '' '## Context' 'c' '## Decision' 'd' '## Consequences' 'consequences here' > "$d/map-design/adr/001-x.md"
 }
 d="$tmp_all/02-ok"; mk02 "$d"
 gate map-design "$d" >/dev/null 2>&1 && ok "02 plain design passes" || bad "02 plain design passes"
+
+d="$tmp_all/02-no-baseline"; mk02 "$d"
+sed -i '/^## Standards baseline$/,$d' "$d/map-design/design.md"
+if out=$(gate map-design "$d" 2>&1); then bad "02 standards baseline required"; else
+  case "$out" in *E_STANDARD*) ok "02 standards baseline required" ;; *) bad "02 standards baseline required (wrong code: $out)" ;; esac
+fi
+
+d="$tmp_all/02-baseline-domain"; mk02 "$d"
+sed -i 's/^- coding |/- cookbook |/' "$d/map-design/design.md"
+if out=$(gate map-design "$d" 2>&1); then bad "02 unknown standards domain rejected"; else
+  case "$out" in *E_STANDARD*) ok "02 unknown standards domain rejected" ;; *) bad "02 unknown standards domain rejected (wrong code: $out)" ;; esac
+fi
+
+d="$tmp_all/02-baseline-dup"; mk02 "$d"
+sed -i 's/^- crypto | no | N\/A | no secrets/- coding | no | N\/A | no secrets/' "$d/map-design/design.md"
+if out=$(gate map-design "$d" 2>&1); then bad "02 duplicate standards domain rejected"; else
+  case "$out" in *E_STANDARD*) ok "02 duplicate standards domain rejected" ;; *) bad "02 duplicate standards domain rejected (wrong code: $out)" ;; esac
+fi
+
+d="$tmp_all/02-baseline-yes-na"; mk02 "$d"
+sed -i 's/^- security | yes | ASVS | input handling/- security | yes | N\/A | input handling/' "$d/map-design/design.md"
+if out=$(gate map-design "$d" 2>&1); then bad "02 yes row needs a standard"; else
+  case "$out" in *E_STANDARD*) ok "02 yes row needs a standard" ;; *) bad "02 yes row needs a standard (wrong code: $out)" ;; esac
+fi
+
+d="$tmp_all/02-baseline-no-reason"; mk02 "$d"
+sed -i 's/| no personal data$//' "$d/map-design/design.md"
+sed -i 's/^- privacy | no | N\/A |$/- privacy | no | N\/A |/' "$d/map-design/design.md"
+if out=$(gate map-design "$d" 2>&1); then bad "02 no row needs a reason"; else
+  case "$out" in *E_STANDARD*) ok "02 no row needs a reason" ;; *) bad "02 no row needs a reason (wrong code: $out)" ;; esac
+fi
+
+d="$tmp_all/02-baseline-applies"; mk02 "$d"
+sed -i 's/^- coding | yes | style guide | code changes/- coding | maybe | style guide | code changes/' "$d/map-design/design.md"
+if out=$(gate map-design "$d" 2>&1); then bad "02 applies must be yes or no"; else
+  case "$out" in *E_STANDARD*) ok "02 applies must be yes or no" ;; *) bad "02 applies must be yes or no (wrong code: $out)" ;; esac
+fi
 
 d="$tmp_all/02-rejected"; mk02 "$d"
 sed -i 's/Status: accepted/Status: rejected/' "$d/map-design/adr/001-x.md"
 gate map-design "$d" >/dev/null 2>&1 && ok "02 rejected ADR status accepted" || bad "02 rejected ADR status accepted"
 
 d="$tmp_all/02-tradeoff"; mk02 "$d"
-printf '%s\n' '# Design' '' '## Background and scope' 'b' '## Goals' 'g' '## Non-goals' 'n' '## Approach' 'a' '## Alternatives' '### Alt A' 'plain' '### Alt B' 'plain' '## Cross-cutting concerns' 'c' > "$d/map-design/design.md"
+sed -i 's/cost is high/plain/; s/cost is low/plain/' "$d/map-design/design.md"
 if out=$(gate map-design "$d" 2>&1); then bad "02 alternatives need trade-off"; else
   case "$out" in *E_ALT*) ok "02 alternatives need trade-off" ;; *) bad "02 alternatives need trade-off (wrong code: $out)" ;; esac
 fi
