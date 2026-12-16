@@ -3,7 +3,7 @@ name: map-build
 description: "Use when implementation starts: commit in reviewable slices, keep builds reproducible and dependencies locked, and record commit, lockfile and build command for the release."
 metadata:
   phase: "04"
-  status: draft
+  status: active
 ---
 
 # map-build

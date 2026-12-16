@@ -3,7 +3,7 @@ name: map-design
 description: "Use when the problem statement is settled and a technical approach must be chosen: record constraints, goals, alternatives with trade-offs and cross-cutting concerns, and freeze decisions as ADRs."
 metadata:
   phase: "02"
-  status: draft
+  status: active
 ---
 
 # map-design

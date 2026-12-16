@@ -3,7 +3,7 @@ name: map-retro
 description: "Use after an incident or a cycle ends: write a blameless postmortem with a UTC timeline and owned action items, close it with a retrospective, and hand the next cycle a concrete input."
 metadata:
   phase: "09"
-  status: draft
+  status: active
 ---
 
 # map-retro

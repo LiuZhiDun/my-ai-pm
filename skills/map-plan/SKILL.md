@@ -3,7 +3,7 @@ name: map-plan
 description: "Use when the design is agreed and the work must be split: stories with measurable acceptance, estimates no longer than two weeks, dated milestones, and real ADR references."
 metadata:
   phase: "03"
-  status: draft
+  status: active
 ---
 
 # map-plan

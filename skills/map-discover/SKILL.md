@@ -3,7 +3,7 @@ name: map-discover
 description: "Use when a request is still a one-liner: frame the customer, problem, evidence and success criteria before any design work. Produces problem-statement.md with seven required sections."
 metadata:
   phase: "01"
-  status: draft
+  status: active
 ---
 
 # map-discover

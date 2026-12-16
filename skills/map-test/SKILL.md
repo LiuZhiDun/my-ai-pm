@@ -3,7 +3,7 @@ name: map-test
 description: "Use when the work claims to be done: prove it with unit and end-to-end cases whose criteria come from discovery and planning, plus a machine-readable test report with no failures."
 metadata:
   phase: "06"
-  status: draft
+  status: active
 ---
 
 # map-test

@@ -3,7 +3,7 @@ name: map-operate
 description: "Use when the change is live: keep SLOs with a denominator, enforce an error-budget policy, and make every alert carry a runbook."
 metadata:
   phase: "08"
-  status: draft
+  status: active
 ---
 
 # map-operate

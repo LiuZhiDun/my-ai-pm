@@ -3,7 +3,7 @@ name: map-review
 description: "Use when code is ready for review: pick the review path by risk, keep author and reviewer distinct, and record a verdict that later gates can read."
 metadata:
   phase: "05"
-  status: draft
+  status: active
 ---
 
 # map-review

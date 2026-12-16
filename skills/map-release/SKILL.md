@@ -3,7 +3,7 @@ name: map-release
 description: "Use when a verified change ships: version it with semantic versioning, make the changelog entry match, and define a canary and a rollback before traffic moves."
 metadata:
   phase: "07"
-  status: draft
+  status: active
 ---
 
 # map-release

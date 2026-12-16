@@ -84,20 +84,20 @@ This section is host plumbing only: the conventions and gates above do not depen
 | Directory | Status | Purpose |
 |---|---|---|
 | [map-lifecycle](skills/map-lifecycle/) | draft | route: read state, report the stage, print one next command |
-| [map-discover](skills/map-discover/) | draft | turn a one-line idea into a testable problem statement |
-| [map-design](skills/map-design/) | draft | approach, alternatives, cross-cutting concerns, standards baseline and ADRs |
-| [map-plan](skills/map-plan/) | draft | split work into stories, milestones and estimates |
-| [map-build](skills/map-build/) | draft | commits, reproducible builds and dependency locks |
-| [map-review](skills/map-review/) | draft | review path, independence and risk levels |
-| [map-test](skills/map-test/) | draft | test levels, criteria, entry and exit rules |
-| [map-release](skills/map-release/) | draft | versioning, changelog, canary and rollback |
-| [map-operate](skills/map-operate/) | draft | SLOs, error-budget policy, alerts and incidents |
-| [map-retro](skills/map-retro/) | draft | retrospectives, action items and next-cycle input |
+| [map-discover](skills/map-discover/) | active | turn a one-line idea into a testable problem statement |
+| [map-design](skills/map-design/) | active | approach, alternatives, cross-cutting concerns, standards baseline and ADRs |
+| [map-plan](skills/map-plan/) | active | split work into stories, milestones and estimates |
+| [map-build](skills/map-build/) | active | commits, reproducible builds and dependency locks |
+| [map-review](skills/map-review/) | active | review path, independence and risk levels |
+| [map-test](skills/map-test/) | active | test levels, criteria, entry and exit rules |
+| [map-release](skills/map-release/) | active | versioning, changelog, canary and rollback |
+| [map-operate](skills/map-operate/) | active | SLOs, error-budget policy, alerts and incidents |
+| [map-retro](skills/map-retro/) | active | retrospectives, action items and next-cycle input |
 <!-- skills:end -->
 
 ## The nine stages
 
-Every stage's inputs, artifacts and gate conditions live in [docs/LIFECYCLE.md](docs/LIFECYCLE.md). All skills are `draft`: complete structure and runnable gates, but not yet exercised twice on real work.
+Every stage's inputs, artifacts and gate conditions live in [docs/LIFECYCLE.md](docs/LIFECYCLE.md). The nine stage skills (`map-discover` through `map-retro`) are `active`: each has complete structure, a runnable artifact gate, and has been exercised end-to-end on several real changes. `map-lifecycle` is the routing entry point and remains `draft` because it has no artifact gate.
 
 ## Engineering standards baseline
 
