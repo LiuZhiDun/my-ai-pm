@@ -8,6 +8,7 @@
 #
 # Copies the runtime pieces a host repository needs:
 #   bin/lifecycle.sh, skills/ (all map-* skills), docs/LIFECYCLE.md, docs/STANDARDS.md
+#   and docs/LIFECYCLE-SUITE-LICENSE.txt (the suite's MIT license text)
 # Appends a "changes/" ignore rule and an AGENTS.md section (idempotent).
 # Existing files are left untouched unless --force is given.
 
@@ -19,7 +20,7 @@ marker='<!-- lifecycle-suite -->'
 die() { printf 'bootstrap-suite: %s\n' "$*" >&2; exit 1; }
 
 usage() {
-  sed -n '5,11p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '5,12p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 target=""
@@ -43,23 +44,23 @@ target=$(cd "$target" && pwd)
 [ "$target" != "$src" ] || die "target is the suite repository itself; nothing to do"
 
 copy_file() {
-  local rel="$1" s d
+  local rel="$1" dest_rel="${2:-$1}" s d
   s="$src/$rel"
-  d="$target/$rel"
+  d="$target/$dest_rel"
   [ -e "$s" ] || return 0
   mkdir -p "$(dirname "$d")"
   if [ -e "$d" ]; then
     if cmp -s "$s" "$d"; then return 0; fi
     if [ "$force" -eq 1 ]; then
       cp "$s" "$d"
-      printf 'updated %s\n' "$rel"
+      printf 'updated %s\n' "$dest_rel"
     else
-      printf 'WARN: %s differs; left unchanged (use --force to overwrite)\n' "$rel"
+      printf 'WARN: %s differs; left unchanged (use --force to overwrite)\n' "$dest_rel"
     fi
     return 0
   fi
   cp "$s" "$d"
-  printf 'added %s\n' "$rel"
+  printf 'added %s\n' "$dest_rel"
 }
 
 copy_tree() {
@@ -73,6 +74,8 @@ copy_tree bin
 copy_tree skills
 copy_file docs/LIFECYCLE.md
 copy_file docs/STANDARDS.md
+# Keep the adopter's own LICENSE untouched; carry the suite license under docs/.
+copy_file LICENSE docs/LIFECYCLE-SUITE-LICENSE.txt
 
 gi="$target/.gitignore"
 if [ ! -f "$gi" ]; then
@@ -93,8 +96,12 @@ if [ ! -f "$agents" ] || ! grep -qF "$marker" "$agents"; then
     printf '%s\n' '- A stage is done only when `bash bin/lifecycle.sh check <id>` exits 0; then run `advance`.' 
     printf '%s\n' '- Missing `changes/<id>/state.json`: `bash bin/lifecycle.sh adopt <id>` rebuilds it from existing artifacts.'
     printf '%s\n' '- The existing `scripts/preflight.sh` still gates hand-off: the suite decides the stage, preflight decides shippability; both must be green.'
+    printf '%s\n' '- The suite is MIT-licensed; its license text is in `docs/LIFECYCLE-SUITE-LICENSE.txt`. Keep that file when redistributing suite files.'
   } >> "$agents"
   printf 'appended lifecycle section to AGENTS.md\n'
+elif ! grep -qF 'docs/LIFECYCLE-SUITE-LICENSE.txt' "$agents"; then
+  printf '%s\n' '- The suite is MIT-licensed; its license text is in `docs/LIFECYCLE-SUITE-LICENSE.txt`. Keep that file when redistributing suite files.' >> "$agents"
+  printf 'appended suite license note to AGENTS.md\n'
 fi
 
 printf 'suite installed into %s\n' "$target"

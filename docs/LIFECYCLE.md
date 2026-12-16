@@ -56,7 +56,7 @@ Each gate prints `FAIL [CODE] message` on stderr and exits 1:
 |---|---|
 | `gates/check-skill-structure.sh` | frontmatter, name == directory, seven sections, length, active rules |
 | `gates/check-catalog.sh` | README skills block matches `skills/` |
-| `gates/check-open-source.sh` | LICENSE, SPDX headers, registered links, secrets |
+| `gates/check-open-source.sh` | LICENSE, SPDX headers, registered links, attribution license vocabulary, license propagation into bootstrap/installed skills, secrets |
 | `gates/check-standards.sh` | `docs/STANDARDS.md` has seven non-empty domains and `map-design` references it |
 | `gates/check-demo.sh` | every stage gate passes on `examples/demo-001` |
 | `gates/check-gate-regressions.sh` | every stage gate keeps its contract: valid artifacts pass, mutated artifacts fail with the documented `E_*` code |

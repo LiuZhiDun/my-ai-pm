@@ -32,7 +32,7 @@ bash bin/lifecycle.sh status  # current stage; prints the start command when idl
 bash scripts/bootstrap-suite.sh --target ../my-project
 ```
 
-The script copies `bin/lifecycle.sh`, `skills/`, `docs/LIFECYCLE.md` and `docs/STANDARDS.md`, appends `changes/` to `.gitignore`, and adds a lifecycle section to `AGENTS.md`. Existing files are left untouched unless `--force` is given. In the target repository, start with `bash bin/lifecycle.sh status`.
+The script copies `bin/lifecycle.sh`, `skills/`, `docs/LIFECYCLE.md`, `docs/STANDARDS.md` and the suite's MIT license text (`docs/LIFECYCLE-SUITE-LICENSE.txt`), appends `changes/` to `.gitignore`, and adds a lifecycle section to `AGENTS.md` that points at the license file. The adopter's own `LICENSE` is never touched. Existing files are left untouched unless `--force` is given. In the target repository, start with `bash bin/lifecycle.sh status`.
 
 ## Preflight
 
@@ -51,7 +51,7 @@ bash scripts/install-dsh-skills.sh                              # auto-detect th
 bash scripts/install-dsh-skills.sh --target /path/to/skills     # explicit target
 ```
 
-Copies each skill into `<dshHome>/skills/<name>/SKILL.md` and appends this repository as the suite location, so DSH lists the skills in every session. Re-running is safe.
+Copies each skill into `<dshHome>/skills/<name>/SKILL.md`, appends this repository as the suite location, and adds the MIT notice pointing at `LICENSE.lifecycle-suite` copied beside the installed skills, so DSH lists the skills in every session. Re-running is safe.
 
 This section is host plumbing only: the conventions and gates above do not depend on DeepSeek Harness or any other specific host, and apply to any repository that adopts the suite.
 
@@ -121,4 +121,4 @@ Report vulnerabilities per [SECURITY.md](SECURITY.md). Do not open a public issu
 
 ## License
 
-MIT, see [LICENSE](LICENSE). External material is registered in [docs/ATTRIBUTION.md](docs/ATTRIBUTION.md).
+MIT, see [LICENSE](LICENSE). Files copied into adopter repositories keep the license text in `docs/LIFECYCLE-SUITE-LICENSE.txt`; installed skills keep it in `LICENSE.lifecycle-suite`. External material is registered in [docs/ATTRIBUTION.md](docs/ATTRIBUTION.md) using a controlled license-class vocabulary that `gates/check-open-source.sh` enforces.

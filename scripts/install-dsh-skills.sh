@@ -12,7 +12,9 @@
 # root), where <home> is the WSL home or the Windows profile when the DSH
 # desktop app runs on Windows. The script copies one directory per skill and
 # appends a "Suite location" note so a globally installed skill still points at
-# this repository for bin/ and gates/ commands. Re-running is safe.
+# this repository for bin/ and gates/ commands. It also copies the suite MIT
+# license to LICENSE.lifecycle-suite and notes it in every installed SKILL.md.
+# Re-running is safe.
 
 set -euo pipefail
 
@@ -23,7 +25,7 @@ note_marker='<!-- dsh-install -->'
 die() { printf 'install-dsh-skills: %s\n' "$*" >&2; exit 1; }
 
 usage() {
-  sed -n '5,12p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '5,15p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 target=""
@@ -60,6 +62,7 @@ fi
 [ -d "$src_dir" ] || die "missing skills directory: $src_dir"
 
 mkdir -p "$target"
+cp "$repo_root/LICENSE" "$target/LICENSE.lifecycle-suite"
 count=0
 for skill_path in "$src_dir"/*/; do
   name=$(basename "$skill_path")
@@ -76,6 +79,15 @@ $note_marker
 The scripts these steps call (\`bin/lifecycle.sh\`, \`gates/*.sh\`) live in the lifecycle suite repository, not in this skill directory. Run them from there; resolve \`docs/\`, \`gates/\` and \`bin/\` paths against the same suite root:
 
 \`$repo_root\`
+EOF
+  fi
+  if ! grep -qF 'LICENSE.lifecycle-suite' "$target/$name/SKILL.md"; then
+    cat >> "$target/$name/SKILL.md" <<EOF
+
+## License
+
+The lifecycle suite skills are distributed under the MIT License. Copyright (c) 2026 LiuZhiDun.
+The license text is in \`LICENSE.lifecycle-suite\` in the installed skills directory (\`$target\`); the source repository copy is \`$repo_root/LICENSE\`.
 EOF
   fi
   count=$((count + 1))
