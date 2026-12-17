@@ -16,7 +16,7 @@ The universal layer stays stack-neutral. A pack adds concrete idioms and tool ha
 1. Open the stage skill reported by `bin/lifecycle.sh`. Its **Local practices** checklist is the short version to apply immediately.
 2. Open that stage's detailed guide when a checklist item is unclear, when you need an example/counter-example, or when you are reviewing someone else's work.
 3. Open the selected technology pack as well when the change touches its stack. Do not load unrelated packs "just in case".
-4. For a stage with no dedicated guide, or for cross-cutting code advice, use [universal/coding.md](universal/coding.md).
+4. For the routing-only `map-lifecycle` skill or for cross-cutting code advice, use [universal/coding.md](universal/coding.md).
 
 Every rule has a stable ID shaped like `CODE-01` or `PY-03`. In build notes, reviews, tests and retrospectives, cite the ID plus a concrete file, line or command as evidence. An ID by itself is not proof that a check was performed.
 

@@ -7,8 +7,8 @@
 #   bash scripts/bootstrap-suite.sh --target DIR [--force]
 #
 # Copies the runtime pieces a host repository needs:
-#   bin/lifecycle.sh, skills/ (all map-* skills), docs/LIFECYCLE.md, docs/STANDARDS.md
-#   and docs/LIFECYCLE-SUITE-LICENSE.txt (the suite's MIT license text)
+#   bin/lifecycle.sh, skills/ (all map-* skills), docs/practices/ (guides and packs),
+#   docs/LIFECYCLE.md, docs/STANDARDS.md and docs/LIFECYCLE-SUITE-LICENSE.txt
 # Appends a "changes/" ignore rule and an AGENTS.md section (idempotent).
 # Existing files are left untouched unless --force is given.
 
@@ -16,6 +16,7 @@ set -euo pipefail
 
 src=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 marker='<!-- lifecycle-suite -->'
+practice_note='- Before planning or changing code, read `docs/practices/README.md` and the matching guide in `docs/practices/universal/`; record selected packs in the design and use only packs that match this repository.'
 
 die() { printf 'bootstrap-suite: %s\n' "$*" >&2; exit 1; }
 
@@ -72,6 +73,7 @@ copy_tree() {
 
 copy_tree bin
 copy_tree skills
+copy_tree docs/practices
 copy_file docs/LIFECYCLE.md
 copy_file docs/STANDARDS.md
 # Keep the adopter's own LICENSE untouched; carry the suite license under docs/.
@@ -95,11 +97,17 @@ if [ ! -f "$agents" ] || ! grep -qF "$marker" "$agents"; then
     printf '%s\n' '- Before any action run `bash bin/lifecycle.sh status`; with no change in progress use the printed `start` command, never invent artifacts.'
     printf '%s\n' '- A stage is done only when `bash bin/lifecycle.sh check <id>` exits 0; then run `advance`.' 
     printf '%s\n' '- Missing `changes/<id>/state.json`: `bash bin/lifecycle.sh adopt <id>` rebuilds it from existing artifacts.'
+    printf '%s\n' "$practice_note"
     printf '%s\n' '- The existing `scripts/preflight.sh` still gates hand-off: the suite decides the stage, preflight decides shippability; both must be green.'
     printf '%s\n' '- The suite is MIT-licensed; its license text is in `docs/LIFECYCLE-SUITE-LICENSE.txt`. Keep that file when redistributing suite files.'
   } >> "$agents"
   printf 'appended lifecycle section to AGENTS.md\n'
-elif ! grep -qF 'docs/LIFECYCLE-SUITE-LICENSE.txt' "$agents"; then
+fi
+if ! grep -qxF -- "$practice_note" "$agents"; then
+  printf '%s\n' "$practice_note" >> "$agents"
+  printf 'appended practice guide note to AGENTS.md\n'
+fi
+if ! grep -qF 'docs/LIFECYCLE-SUITE-LICENSE.txt' "$agents"; then
   printf '%s\n' '- The suite is MIT-licensed; its license text is in `docs/LIFECYCLE-SUITE-LICENSE.txt`. Keep that file when redistributing suite files.' >> "$agents"
   printf 'appended suite license note to AGENTS.md\n'
 fi

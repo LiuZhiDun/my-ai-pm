@@ -48,7 +48,7 @@ bash skills/map-test/gates/check-artifacts.sh changes/<id>
 
 ## Local practices
 
-Read the detailed guide `docs/practices/universal/test.md` when a checklist item needs examples or nuance. Apply only what fits the request; the guide is optional.
+Read the detailed guide `docs/practices/universal/test.md` when a checklist item needs examples or nuance. Apply only what fits the request; the guide is optional. Read a technology pack selected in design only when the tested work touches that stack.
 
 - **TEST-01 — Start from the acceptance criterion.** Map every discovery criterion and plan acceptance to at least one case; add a case only for a stated risk, not to inflate a count.
 - **TEST-02 — Cover behavior at two levels.** Include a unit case for logic or a boundary and an end-to-end case for the main user path, including expected failure handling.

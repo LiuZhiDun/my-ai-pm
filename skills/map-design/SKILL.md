@@ -29,7 +29,7 @@ Engineering standards baseline: see `docs/STANDARDS.md` — selected in `map-des
 5. List cross-cutting concerns: security, privacy, performance, rollback.
 6. Add a `## Standards baseline` section with one `- domain | yes|no | standard | reason` row for each of the seven domains in `docs/STANDARDS.md`: `coding`, `security`, `quality`, `privacy`, `opensource`, `design`, `crypto`.
 7. Record every irreversible decision as an ADR under `map-design/adr/NNNN-*.md`.
-8. For each technology this change touches, choose whether to load an optional pack from `docs/practices/packs/`; record the pack id or why none applies, and name the checks it adds to the approach.
+8. Under `## Cross-cutting concerns`, record `Practice packs: <comma-separated ids or none>. <reason>` using ids from `docs/practices/packs/`; a selected pack adds its checks only when the work touches that stack.
 
 ## Criteria
 
@@ -59,7 +59,7 @@ Read the detailed guide `docs/practices/universal/design.md` when a checklist it
 - **DES-02 — Compare at least two roads.** Describe each option's cost, risk, rejected reason, and what would reverse the decision; include "do less or defer".
 - **DES-03 — Pick the simplest sufficient mechanism.** Prefer an existing repository capability over a new dependency and name the operational cost of each added component.
 - **DES-04 — Treat cross-cutting concerns as design inputs.** Name misuse, data exposure, performance, accessibility, failure handling, and rollback as applicable instead of "none".
-- **DES-05 — Negotiate the rules before code.** Decide coding, security, quality, privacy, open-source, design, and crypto obligations explicitly; choose an optional stack pack in design, not by silent assumption.
+- **DES-05 — Negotiate the rules before code.** Decide coding, security, quality, privacy, open-source, design, and crypto obligations explicitly; in cross-cutting concerns write `Practice packs: <ids or none>. <reason>` and load a selected pack only when its stack is touched.
 - **DES-06 — Freeze only decisions worth it.** Record each costly-to-reverse choice as an ADR with context, decision, alternatives, consequences, and status; defer reversible details.
 
 ## Changelog

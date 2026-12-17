@@ -32,7 +32,7 @@ bash bin/lifecycle.sh status  # current stage; prints the start command when idl
 bash scripts/bootstrap-suite.sh --target ../my-project
 ```
 
-The script copies `bin/lifecycle.sh`, `skills/`, `docs/LIFECYCLE.md`, `docs/STANDARDS.md` and the suite's MIT license text (`docs/LIFECYCLE-SUITE-LICENSE.txt`), appends `changes/` to `.gitignore`, and adds a lifecycle section to `AGENTS.md` that points at the license file. The adopter's own `LICENSE` is never touched. Existing files are left untouched unless `--force` is given. In the target repository, start with `bash bin/lifecycle.sh status`.
+The script copies `bin/lifecycle.sh`, `skills/`, `docs/practices/`, `docs/LIFECYCLE.md`, `docs/STANDARDS.md` and the suite's MIT license text (`docs/LIFECYCLE-SUITE-LICENSE.txt`), appends `changes/` to `.gitignore`, and adds a lifecycle section to `AGENTS.md` that points at the practice guides and license file. The adopter's own `LICENSE` is never touched. Existing files are left untouched unless `--force` is given, except that re-running adds the practice-guide bullet to an older lifecycle section in `AGENTS.md`. In the target repository, start with `bash bin/lifecycle.sh status`.
 
 ## Preflight
 
@@ -67,6 +67,7 @@ This section is host plumbing only: the conventions and gates above do not depen
 ├── docs/
 │   ├── LIFECYCLE.md     # nine-stage contract: inputs, artifacts, gates
 │   ├── GITHUB.md        # public repository, Actions, branch protection and PR setup
+│   ├── practices/       # universal stage guides and optional stack packs
 │   ├── STANDARDS.md     # curated seven-domain engineering standards baseline
 │   └── ATTRIBUTION.md   # external sources and licenses
 ├── examples/demo-001/   # synthetic run that passes all nine stage gates
@@ -102,6 +103,10 @@ Every stage's inputs, artifacts and gate conditions live in [docs/LIFECYCLE.md](
 ## Engineering standards baseline
 
 [docs/STANDARDS.md](docs/STANDARDS.md) curates public standards and vendor guidance into seven domains: `coding`, `security`, `quality`, `privacy`, `opensource`, `design` and `crypto`. Every `map-design` artifact records a `Standards baseline` with one `domain | yes|no | standard | reason` row per domain, so a design states which standards apply and why the others do not. The design gate checks the format and completeness (`E_STANDARD`); selection quality is reviewed by a human or agent reviewer. The baseline is a starting point, not legal or certification advice.
+
+## Local engineering practices
+
+[docs/practices/README.md](docs/practices/README.md) is the entry point for an original, MIT-licensed practice library. Each stage skill carries a short checklist tied to its universal guide; the coding guide applies across stages. Optional Python and TypeScript/JavaScript packs are selected in design and loaded only when the work touches that stack. Project-specific rules, target versions, tools and commands win when they are stricter. Every rule has a stable ID, a concrete Do, a Check and an example or counter-example so a reviewer can point to evidence. The library is a baseline for this suite, not a claim of coverage for every stack; add a project or hosted pack when its metadata is known. `gates/check-practices.sh` keeps the guides, pointers, IDs and relative links intact, and `gates/check-distribution.sh` checks that bootstrap copies the library and upgrades older adopter guidance safely.
 
 ## Design principles
 

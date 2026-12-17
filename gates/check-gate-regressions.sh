@@ -12,6 +12,81 @@ ok()   { printf 'OK   %s\n' "$1"; }
 bad()  { printf 'FAIL %s\n' "$1" >&2; fail=1; }
 gate() { bash "skills/$1/gates/check-artifacts.sh" "$2"; }
 
+mkpractice() {
+  r=$1
+  mkdir -p "$r/docs/practices/universal" "$r/docs/practices/packs" "$r/skills"
+  printf '# Synthetic standards\n' > "$r/docs/STANDARDS.md"
+  printf '# Synthetic attribution\n' > "$r/docs/ATTRIBUTION.md"
+  printf '%s\n' '# Synthetic practices' '' '## Universal' \
+    '- [coding](universal/coding.md)' \
+    '- [discover](universal/discover.md)' \
+    '- [design](universal/design.md)' \
+    '- [plan](universal/plan.md)' \
+    '- [build](universal/build.md)' \
+    '- [review](universal/review.md)' \
+    '- [test](universal/test.md)' \
+    '- [release](universal/release.md)' \
+    '- [operate](universal/operate.md)' \
+    '- [retro](universal/retro.md)' '' '## Packs' \
+    '- [python](packs/python.md)' \
+    '- [typescript-javascript](packs/typescript-javascript.md)' \
+    '- [template](packs/_template.md)' > "$r/docs/practices/README.md"
+  for spec in coding:CODE discover:DISC design:DES plan:PLAN build:BLD review:REV test:TEST release:REL operate:OPR retro:RTR; do
+    guide=${spec%%:*}
+    code=${spec##*:}
+    printf '%s\n' "# Synthetic $guide practices" '' '## Rules' '' \
+      "### $code-01 Demonstrate one practice" '' \
+      '- **Do:** Act on the stated condition.' \
+      '- **Check:** Verify the observable result.' \
+      '- **Example:** A small synthetic example.' '' \
+      '## Sources and ownership' '' \
+      'Original synthesis for this MIT repository. See [standards](../../STANDARDS.md) and [attribution](../../ATTRIBUTION.md).' \
+      > "$r/docs/practices/universal/$guide.md"
+  done
+  printf '%s\n' '# Template' '' 'See the [practice hub](../README.md).' > "$r/docs/practices/packs/_template.md"
+  for spec in python:PY typescript-javascript:TS; do
+    pack=${spec%%:*}
+    code=${spec##*:}
+    printf '%s\n' "# Synthetic $pack pack" '' \
+      "- pack: $pack" '- status: seed' \
+      "- applies-when: Synthetic $pack work selected in design." \
+      '- source: Original synthetic fixture for this regression.' '' \
+      '## Rules' '' "### $code-01 Demonstrate one pack practice" '' \
+      '- **Do:** Act on the stack-specific condition.' \
+      '- **Check:** Verify the observable stack result.' \
+      '- **Example:** A small synthetic pack example.' '' \
+      '## Sources and ownership' '' \
+      'Original synthesis for this MIT repository. See [standards](../../STANDARDS.md).' \
+      > "$r/docs/practices/packs/$pack.md"
+  done
+  for spec in map-discover:discover map-design:design map-plan:plan map-build:build map-review:review map-test:test map-release:release map-operate:operate map-retro:retro; do
+    stage=${spec%%:*}
+    guide=${spec##*:}
+    mkdir -p "$r/skills/$stage"
+    printf '%s\n' "# $stage" '' '## Local practices' '' \
+      "Read \`docs/practices/universal/$guide.md\` when needed." \
+      > "$r/skills/$stage/SKILL.md"
+    case "$stage" in
+      map-build|map-review)
+        printf '%s\n' 'Also read `docs/practices/universal/coding.md`.' >> "$r/skills/$stage/SKILL.md" ;;
+    esac
+  done
+}
+
+expect_practice_fail() {
+  label=$1
+  code=$2
+  root=$3
+  if out=$(bash gates/check-practices.sh --root "$root" 2>&1); then
+    bad "$label"
+  else
+    case "$out" in
+      *"[$code]"*) ok "$label" ;;
+      *) bad "$label (wrong code: $out)" ;;
+    esac
+  fi
+}
+
 mk08() {
   d="$1"; mkdir -p "$d/map-operate"
   printf '%s\n' '# SLO' '- service: demo' '- sli_numerator: ok' '- sli_denominator: total' '- target: 99%' '- window: 30d' > "$d/map-operate/slo.md"
@@ -253,6 +328,47 @@ sed -i 's/- Verdict: approved/- Verdict: changes-requested/' "$d/map-review/revi
 if out=$(gate map-review "$d" 2>&1); then bad "05 changes-requested blocks advance"; else
   case "$out" in *E_VERDICT*) ok "05 changes-requested blocks advance" ;; *) bad "05 changes-requested blocks advance (wrong code: $out)" ;; esac
 fi
+
+# Practice library: a valid synthetic root passes; each mutation asserts its
+# documented code so an always-failing or always-passing gate cannot survive.
+d="$tmp_all/practice-ok"; mkpractice "$d"
+if out=$(bash gates/check-practices.sh --root "$d" 2>&1); then
+  ok "practice valid synthetic library passes"
+else
+  bad "practice valid synthetic library passes ($out)"
+fi
+
+d="$tmp_all/practice-missing-guide"; mkpractice "$d"
+rm "$d/docs/practices/universal/discover.md"
+expect_practice_fail "practice missing required guide rejected" E_PRACTICE_FILE "$d"
+
+d="$tmp_all/practice-hub-link"; mkpractice "$d"
+sed -i '/\[discover\](universal\/discover.md)/d' "$d/docs/practices/README.md"
+expect_practice_fail "practice missing hub link rejected" E_PRACTICE_INDEX "$d"
+
+d="$tmp_all/practice-skill-link"; mkpractice "$d"
+sed -i 's#universal/review.md#universal/unknown.md#' "$d/skills/map-review/SKILL.md"
+expect_practice_fail "practice unlinked stage skill rejected" E_PRACTICE_INDEX "$d"
+
+d="$tmp_all/practice-duplicate-id"; mkpractice "$d"
+sed -i 's/^### REV-01/### CODE-01/' "$d/docs/practices/universal/review.md"
+expect_practice_fail "practice duplicate rule id rejected" E_PRACTICE_ID "$d"
+
+d="$tmp_all/practice-malformed-id"; mkpractice "$d"
+sed -i 's/^### TEST-01/### test-1/' "$d/docs/practices/universal/test.md"
+expect_practice_fail "practice malformed rule id rejected" E_PRACTICE_ID "$d"
+
+d="$tmp_all/practice-pack-meta"; mkpractice "$d"
+sed -i '/^- source:/d' "$d/docs/practices/packs/python.md"
+expect_practice_fail "practice missing pack metadata rejected" E_PRACTICE_PACK "$d"
+
+d="$tmp_all/practice-rule-shape"; mkpractice "$d"
+sed -i '/^- \*\*Check:\*\*/d' "$d/docs/practices/universal/test.md"
+expect_practice_fail "practice under-specified rule rejected" E_PRACTICE_RULE "$d"
+
+d="$tmp_all/practice-link"; mkpractice "$d"
+sed -i 's#../../ATTRIBUTION.md#../../MISSING.md#' "$d/docs/practices/universal/coding.md"
+expect_practice_fail "practice unresolved relative link rejected" E_LINK "$d"
 
 stale_id="zz-regression-$(date +%s)"
 mkdir -p "changes/$stale_id/map-design"

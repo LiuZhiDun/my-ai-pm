@@ -44,11 +44,23 @@ unique domains are required; `yes` needs a concrete standard or control, `no` ne
 reason. The gate reports `E_STANDARD` for any violation. The selection is reviewed as
 part of `map-review`; implementation evidence stays in later stage artifacts.
 
+## Local practices
+
+`docs/practices/README.md` is the entry point. `docs/practices/universal/` holds
+ten stage-specific guides (nine stages plus the cross-cutting coding guide).
+`docs/practices/packs/` holds optional technology checklists. Design records
+`Practice packs: <ids or none>` under Cross-cutting concerns; only selected
+packs that match the touched stack are loaded by build and review and tested
+by map-test. Every rule has a stable ID, a concrete Do, a Check and an example
+or counter-example. `gates/check-practices.sh` checks the library, the stage
+skill pointers and their relative links. Projects can add their own `AGENTS.md`,
+tool configs, target versions and commands on top of these guides.
+
 ## Error codes
 
 Each gate prints `FAIL [CODE] message` on stderr and exits 1:
 
-`E_FILE`, `E_SECTION`, `E_FIELD`, `E_EVIDENCE`, `E_EMPTY`, `E_TOO_BROAD`, `E_ALT`, `E_ADR`, `E_STANDARD`, `E_STORY`, `E_ESTIMATE`, `E_DATE`, `E_ADRREF`, `E_COMMIT`, `E_SELF_APPROVE`, `E_RISK`, `E_HIGH_RISK`, `E_VERDICT`, `E_TC`, `E_LEVEL`, `E_JUNIT`, `E_SEMVER`, `E_CANARY`, `E_ROLLBACK`, `E_CHANGELOG`, `E_SLO`, `E_BUDGET`, `E_ALERT`, `E_ACTION`, `E_TIMELINE`, `E_HANDOFF`, `E_STALE`, `E_GATE`, `E_DEMO`, `E_LICENSE`, `E_SPDX`, `E_SECRET`, `E_CRLF`, `E_SYNTAX`, `E_FRONTMATTER`, `E_NAME`, `E_DESC`, `E_TOO_LONG`, `E_SELFCHECK`, `E_STATUS`, `E_ATTRIBUTION`, `E_DRIFT`, `E_DOC`, `E_STATE`, `E_WORKFLOW`, `E_RELEASE`.
+`E_FILE`, `E_SECTION`, `E_FIELD`, `E_EVIDENCE`, `E_EMPTY`, `E_TOO_BROAD`, `E_ALT`, `E_ADR`, `E_STANDARD`, `E_STORY`, `E_ESTIMATE`, `E_DATE`, `E_ADRREF`, `E_COMMIT`, `E_SELF_APPROVE`, `E_RISK`, `E_HIGH_RISK`, `E_VERDICT`, `E_TC`, `E_LEVEL`, `E_JUNIT`, `E_SEMVER`, `E_CANARY`, `E_ROLLBACK`, `E_CHANGELOG`, `E_SLO`, `E_BUDGET`, `E_ALERT`, `E_ACTION`, `E_TIMELINE`, `E_HANDOFF`, `E_STALE`, `E_GATE`, `E_DEMO`, `E_LICENSE`, `E_SPDX`, `E_SECRET`, `E_CRLF`, `E_SYNTAX`, `E_FRONTMATTER`, `E_NAME`, `E_DESC`, `E_TOO_LONG`, `E_SELFCHECK`, `E_STATUS`, `E_ATTRIBUTION`, `E_DRIFT`, `E_DOC`, `E_STATE`, `E_WORKFLOW`, `E_RELEASE`, `E_PRACTICE_FILE`, `E_PRACTICE_INDEX`, `E_PRACTICE_ID`, `E_PRACTICE_RULE`, `E_PRACTICE_PACK`, `E_LINK`.
 
 ## Repository gates
 
@@ -58,6 +70,8 @@ Each gate prints `FAIL [CODE] message` on stderr and exits 1:
 | `gates/check-catalog.sh` | README skills block matches `skills/` |
 | `gates/check-open-source.sh` | LICENSE, SPDX headers, registered links, attribution license vocabulary, license propagation into bootstrap/installed skills, secrets |
 | `gates/check-standards.sh` | `docs/STANDARDS.md` has seven non-empty domains and `map-design` references it |
+| `gates/check-practices.sh` | required practice guides and packs, hub and stage-skill pointers, rule IDs/fields, pack metadata and relative links (`E_PRACTICE_*`, `E_LINK`) |
+| `gates/check-distribution.sh` | isolated bootstrap smoke tests: the practice tree is copied, the AGENTS.md practice bullet is idempotent and legacy installs are upgraded without overwriting adopter files (`E_DRIFT`) |
 | `gates/check-demo.sh` | every stage gate passes on `examples/demo-001` |
 | `gates/check-gate-regressions.sh` | every stage gate keeps its contract: valid artifacts pass, mutated artifacts fail with the documented `E_*` code |
 | `gates/check-error-codes.sh` | every `E_*` code emitted by the gates or lifecycle is documented (else `E_DOC`) |
