@@ -71,6 +71,44 @@ copy_tree() {
   done < <(find "$src/$rel" -type f | sort)
 }
 
+# Add a missing generated bullet inside the lifecycle section, before any later
+# adopter heading. A legacy AGENTS.md may have custom content after that block.
+insert_in_lifecycle() {
+  local note="$1" tmpf
+  tmpf=$(mktemp "$agents.XXXXXX") || die "cannot create a temporary file beside AGENTS.md"
+  if ! awk -v marker="$marker" -v note="$note" '
+    { line[NR] = $0; if ($0 == marker) m = NR }
+    END {
+      if (!m) exit 3
+      last = m
+      first_nonblank = 1
+      for (i = m + 1; i <= NR; i++) {
+        if (line[i] ~ /^[[:space:]]*$/) continue
+        if (line[i] ~ /^##[[:space:]]/) {
+          if (!first_nonblank) break
+          first_nonblank = 0
+          last = i
+          continue
+        }
+        first_nonblank = 0
+        last = i
+      }
+      for (i = 1; i <= NR; i++) {
+        print line[i]
+        if (i == last) print note
+      }
+    }
+  ' "$agents" > "$tmpf"; then
+    rm -f "$tmpf"
+    die "cannot update the lifecycle section in AGENTS.md: its generated marker is missing"
+  fi
+  if ! cat "$tmpf" > "$agents"; then
+    rm -f "$tmpf"
+    die "cannot write updated AGENTS.md in $target"
+  fi
+  rm -f "$tmpf"
+}
+
 copy_tree bin
 copy_tree skills
 copy_tree docs/practices
@@ -104,11 +142,11 @@ if [ ! -f "$agents" ] || ! grep -qF "$marker" "$agents"; then
   printf 'appended lifecycle section to AGENTS.md\n'
 fi
 if ! grep -qxF -- "$practice_note" "$agents"; then
-  printf '%s\n' "$practice_note" >> "$agents"
+  insert_in_lifecycle "$practice_note"
   printf 'appended practice guide note to AGENTS.md\n'
 fi
 if ! grep -qF 'docs/LIFECYCLE-SUITE-LICENSE.txt' "$agents"; then
-  printf '%s\n' '- The suite is MIT-licensed; its license text is in `docs/LIFECYCLE-SUITE-LICENSE.txt`. Keep that file when redistributing suite files.' >> "$agents"
+  insert_in_lifecycle '- The suite is MIT-licensed; its license text is in `docs/LIFECYCLE-SUITE-LICENSE.txt`. Keep that file when redistributing suite files.'
   printf 'appended suite license note to AGENTS.md\n'
 fi
 

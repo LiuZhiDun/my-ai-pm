@@ -49,11 +49,11 @@ bash skills/map-operate/gates/check-artifacts.sh changes/<id>
 
 Read the detailed guide `docs/practices/universal/operate.md` when a checklist item needs examples or nuance. Apply only what fits the request; the guide is optional.
 
-- **OPS-01 — Write the SLI as a fraction of real events.** Include numerator, denominator, target, and window so the error rate can be computed from the same events.
-- **OPS-02 — Turn the error budget into a policy.** Say when releases freeze, who decides, how the decision escalates, and when the policy is reviewed.
-- **OPS-03 — Give every alert a runbook.** Each alert names its condition and the steps to triage and mitigate; an alert without an owner or path is undone work.
-- **OPS-04 — Separate detection from response.** State how the team notices, how fast, and what they do when the alert fires or users report a problem.
-- **OPS-05 — Follow the runbook during an incident.** Stabilize first, record the timeline in UTC, and keep unverified hypotheses labeled as such.
+- **OPR-01 — Define service-level indicators from the user's point of view.** For each important service-level indicator state the good event, numerator, denominator, measurement window and data source. Set a service-level objective with a target and window that reflects what users need, not what the server finds convenient. Pair latency or throughput with correctness where shortcuts could cheat the target.
+- **OPR-02 — Turn the error budget into an explicit policy.** Compute allowed unreliability from the SLO over the same window (for example, 99.0% objective allows about 1% bad events, or roughly 6.7 hours in 28 days). State thresholds for normal operation, warning and exhaustion, what changes at each level, who can approve exceptions and how the budget resets. Prefer freezing risky releases and directing effort to reliability when exhausted instead of punishing people.
+- **OPR-03 — Alert on symptoms with an owner and a runbook.** Create alerts for user-visible symptoms or fast error-budget burn that require action. Include clear trigger thresholds, severity, responsible service or rotation, and a link to a runbook. Ensure the alert fires before the SLO is breached where possible; deduplicate noisy correlated signals.
+- **OPR-04 — Keep runbooks short, safe and current.** Write steps to confirm the symptom, check likely causes, apply the safest mitigation, escalate if not improving and verify recovery. Include exact commands or console locations where possible, expected output, access requirements and warnings about actions that could worsen data loss. Note rollback inside the runbook, not only in release notes.
+- **OPR-05 — Review incidents and near misses without blame.** Record a UTC timeline of detection, response, mitigation and recovery; separate facts from assumptions. Look for contributing conditions in system design, tooling, docs and escalation, and assign a small number of owned, dated follow-ups. Update the SLO, alert, runbook or tests when the system allowed the failure.
 
 ## Changelog
 

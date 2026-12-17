@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
-# Practice library gate: required docs and links, rule shape and IDs, pack metadata.
+# Practice library gate: required docs and links, rule shape and IDs, pack metadata and stage checklists.
 set -uo pipefail
 
 usage() {
@@ -92,7 +92,7 @@ check_pack() {
   while IFS= read -r line; do
     meta+=("$line")
     [ "${#meta[@]}" -eq 4 ] && break
-  done < <(grep -E '^- ' "$f" | head -n 4)
+  done < <(awk '/^##[[:space:]]/{exit} /^- /{print; n++; if (n == 4) exit}' "$f")
   keys=(pack status applies-when source)
   for i in 0 1 2 3; do
     key=${keys[$i]}
@@ -168,7 +168,7 @@ check_guide() {
   if [ "$rule_count" -eq 0 ]; then
     err E_PRACTICE_ID "$rel contains no rule headings; add at least one '### PREFIX-01 Actionable title' rule"
   fi
-  last_h2=$(grep '^##[[:space:]]' "$f" | tail -n 1)
+  last_h2=$(grep '^##[[:space:]]' "$f" | sed 's/[[:space:]]*$//' | tail -n 1)
   if [ "$last_h2" != "## Sources and ownership" ]; then
     err E_PRACTICE_RULE "$rel must end with '## Sources and ownership'; restore that closing section after its rules"
   else
@@ -191,8 +191,8 @@ for f in "$root"/docs/practices/packs/*.md; do
   check_guide "$f"
 done
 
-# Every stage skill names its assigned guide and keeps a Local practices section.
-# Build and review also name the cross-cutting coding guide.
+# Every stage skill keeps 4-6 checks in its Local practices section. A check
+# cites the guide rule's ID and exact title; build and review also point to coding.
 stage_specs=(
   "map-discover:discover"
   "map-design:design"
@@ -215,16 +215,59 @@ for spec in "${stage_specs[@]}"; do
   fi
   grep -qE '^##[[:space:]]+Local practices[[:space:]]*$' "$f" \
     || err E_PRACTICE_INDEX "$rel has no '## Local practices' section; restore the stage checklist heading"
-  grep -qF "docs/practices/universal/$guide.md" "$f" \
+  section=$(awk '/^##[[:space:]]+Local practices[[:space:]]*$/{inbody=1; next} inbody && /^##[[:space:]]/{exit} inbody{print}' "$f")
+  printf '%s\n' "$section" | grep -qF "docs/practices/universal/$guide.md" \
     || err E_PRACTICE_INDEX "$rel does not point to its assigned guide docs/practices/universal/$guide.md; add that path to the checklist"
+  allowed=("$guide")
   case "$skill" in
     map-build|map-review)
-      grep -qF 'docs/practices/universal/coding.md' "$f" \
+      allowed+=(coding)
+      printf '%s\n' "$section" | grep -qF 'docs/practices/universal/coding.md' \
         || err E_PRACTICE_INDEX "$rel does not point to docs/practices/universal/coding.md; add the shared coding guide to its Local practices section" ;;
   esac
+  check_count=0
+  while IFS= read -r line; do
+    [ -n "$line" ] || continue
+    check_count=$((check_count + 1))
+    if [[ "$line" =~ ^-\ \*\*([A-Z]+-[0-9]{2})\ —\ (.*)\.\*\* ]]; then
+      rule_id=${BASH_REMATCH[1]}
+      rule_title=${BASH_REMATCH[2]}
+      found=0
+      for allowed_guide in "${allowed[@]}"; do
+        if grep -qxF -- "### $rule_id $rule_title" "$root/docs/practices/universal/$allowed_guide.md" 2>/dev/null; then
+          found=1
+          break
+        fi
+      done
+      if [ "$found" -eq 0 ]; then
+        err E_PRACTICE_ID "$rel Local practices cites '$rule_id — $rule_title', which is not an exact rule heading in its linked guide(s); copy the guide's ID and title or fix the pointer"
+      fi
+    else
+      err E_PRACTICE_ID "$rel has a malformed Local practices bullet '$line'; use '- **ID — Guide rule title.** Short action'"
+    fi
+  done < <(printf '%s\n' "$section" | grep -E '^- ' || true)
+  if [ "$check_count" -lt 4 ] || [ "$check_count" -gt 6 ]; then
+    err E_PRACTICE_INDEX "$rel Local practices has $check_count checks; include 4-6 checks that name valid rules from its guide"
+  fi
 done
 
-# Every relative Markdown link in the library and stage skills must land on a file.
+# Every relative inline or reference-definition Markdown link in the library
+# and stage skills must land on a file.
+check_link_target() {
+  target=$1
+  rel=$2
+  case "$target" in
+    ''|'#'*|'/'*|http://*|https://*|mailto:*) return 0 ;;
+  esac
+  path=${target%%#*}
+  path=${path%%\?*}
+  [ -n "$path" ] || return 0
+  candidate="$(dirname "$2")/$path"
+  if [ ! -f "$candidate" ]; then
+    err E_LINK "$rel links to '$target', but that relative path does not resolve to a file; fix the link or add the target"
+  fi
+}
+
 resolve_link() {
   f=$1
   rel=${f#"$root/"}
@@ -235,17 +278,19 @@ resolve_link() {
     target=${target#<}
     target=${target%>}
     target=${target%%[[:space:]]*}
-    case "$target" in
-      ''|'#'*|'/'*|http://*|https://*|mailto:*) continue ;;
-    esac
-    path=${target%%#*}
-    path=${path%%\?*}
-    [ -n "$path" ] || continue
-    candidate="$(dirname "$f")/$path"
-    if [ ! -f "$candidate" ]; then
-      err E_LINK "$rel links to '$target', but that relative path does not resolve to a file; fix the link or add the target"
-    fi
+    check_link_target "$target" "$f"
   done < <(grep -oE '\[[^]]*\]\([^)]*\)' "$f" || true)
+  while IFS= read -r raw; do
+    target=${raw#*\]:}
+    target=${target#"${target%%[![:space:]]*}"}
+    if [[ "$target" == '<'* ]]; then
+      target=${target#>}
+      target=${target%%>*}
+    else
+      target=${target%%[[:space:]]*}
+    fi
+    check_link_target "$target" "$f"
+  done < <(grep -E '^[[:space:]]{0,3}\[[^]]+\]:' "$f" || true)
 }
 
 while IFS= read -r f; do

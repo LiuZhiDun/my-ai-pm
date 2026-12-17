@@ -51,11 +51,10 @@ bash skills/map-plan/gates/check-artifacts.sh changes/<id>
 
 Read the detailed guide `docs/practices/universal/plan.md` when a checklist item needs examples or nuance. Apply only what fits the request; the guide is optional.
 
-- **PLAN-01 — Make each story independently decidable.** A reviewer must be able to see when it is done from its acceptance checks and evidence, not from progress language.
-- **PLAN-02 — Put a real range on work.** Give the estimate, its basis, and what would change it; split stories larger than fourteen days.
-- **PLAN-03 — Cut vertical slices.** Each story should cross the layers needed for observable value, include its checks, and leave the default branch usable.
-- **PLAN-04 — Order by unknowns and dependencies.** Pull forward the riskiest assumption, list blockers, and record what is deliberately deferred.
-- **PLAN-05 — Anchor milestones to dates and gates.** Give every milestone a date and the gate or decision it unlocks, tied to accepted ADRs where relevant.
+- **PLAN-01 — Slice stories around a delivered outcome.** Prefer a thin end-to-end slice that produces something checkable over a layer whose value cannot be seen until every other layer is done. Give each story one accountable outcome and reference the ADR that constrains it. If work has unavoidable dependencies, state them in order.
+- **PLAN-02 — Write acceptance that a test could decide.** State concrete conditions with inputs or surfaces, the action and the observable expected result. Include at least the important failure or boundary criterion when the story touches validation or error behavior. Tie each acceptance to a named check, command, artifact or inspection.
+- **PLAN-03 — Estimate honestly and split anything above two weeks.** Estimate in days of actual effort and include implementation, tests, docs, review and release work. If a story exceeds 14 days, has unknown feasibility or hides a research spike, split it. Time-box investigation and state what decision the result unlocks.
+- **PLAN-04 — Order work by risk and attach milestones to evidence.** Put the riskiest assumption or highest-impact unknown early behind a time-boxed checkpoint. Give each milestone a date, the stories it contains and the gate or demonstration that proves progress. Respect hard external dates separately from internal checkpoints.
 
 ## Changelog
 

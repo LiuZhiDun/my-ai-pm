@@ -52,8 +52,10 @@ ten stage-specific guides (nine stages plus the cross-cutting coding guide).
 `Practice packs: <ids or none>` under Cross-cutting concerns; only selected
 packs that match the touched stack are loaded by build and review and tested
 by map-test. Every rule has a stable ID, a concrete Do, a Check and an example
-or counter-example. `gates/check-practices.sh` checks the library, the stage
-skill pointers and their relative links. Projects can add their own `AGENTS.md`,
+or counter-example. `gates/check-practices.sh` checks the library, that each
+`Local practices` section has four to six checks naming the exact ID and title
+from its linked guide, and that inline and reference-style relative links resolve.
+Projects can add their own `AGENTS.md`,
 tool configs, target versions and commands on top of these guides.
 
 ## Error codes
@@ -70,8 +72,8 @@ Each gate prints `FAIL [CODE] message` on stderr and exits 1:
 | `gates/check-catalog.sh` | README skills block matches `skills/` |
 | `gates/check-open-source.sh` | LICENSE, SPDX headers, registered links, attribution license vocabulary, license propagation into bootstrap/installed skills, secrets |
 | `gates/check-standards.sh` | `docs/STANDARDS.md` has seven non-empty domains and `map-design` references it |
-| `gates/check-practices.sh` | required practice guides and packs, hub and stage-skill pointers, rule IDs/fields, pack metadata and relative links (`E_PRACTICE_*`, `E_LINK`) |
-| `gates/check-distribution.sh` | isolated bootstrap smoke tests: the practice tree is copied, the AGENTS.md practice bullet is idempotent and legacy installs are upgraded without overwriting adopter files (`E_DRIFT`) |
+| `gates/check-practices.sh` | required practice guides and packs, hub and stage-skill pointers, rule IDs/fields, exact checklist rule titles, leading pack metadata and inline/reference-style relative links (`E_PRACTICE_*`, `E_LINK`) |
+| `gates/check-distribution.sh` | isolated bootstrap smoke tests: the practice tree is copied, AGENTS.md generated bullets are idempotent and legacy installs receive missing notes inside their lifecycle section without overwriting adopter files (`E_DRIFT`) |
 | `gates/check-demo.sh` | every stage gate passes on `examples/demo-001` |
 | `gates/check-gate-regressions.sh` | every stage gate keeps its contract: valid artifacts pass, mutated artifacts fail with the documented `E_*` code |
 | `gates/check-error-codes.sh` | every `E_*` code emitted by the gates or lifecycle is documented (else `E_DOC`) |

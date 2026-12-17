@@ -53,12 +53,11 @@ bash skills/map-review/gates/check-artifacts.sh changes/<id>
 
 Read `docs/practices/universal/coding.md` for the shared review lens and `docs/practices/universal/review.md` for the detailed checklist when needed. Check any stack pack chosen in design only where it applies; project conventions take precedence.
 
-- **REV-01 — Keep author and approver distinct.** The reviewer must not be the author; high-risk work names two distinct reviewers.
-- **REV-02 — Read the diff against intent.** Check the logical slices, touched contract, tests, docs, and rollout against the discovery criteria and accepted ADRs.
-- **REV-03 — Look for concrete failure modes.** Name the input, boundary, concurrency, security, privacy, or compatibility case that breaks and the evidence it was considered.
-- **REV-04 — Separate facts from assumptions.** Say what you ran or read and what you did not verify; do not approve silent gaps.
-- **REV-05 — Make findings actionable.** Give file and line, impact, and a suggested direction; record `changes-requested` until fixed and re-reviewed.
-- **REV-06 — Keep feedback blameless.** Critique the change, not the person; record a clear verdict that matches the evidence.
+- **REV-01 — Keep author and reviewer independent.** The reviewer must not be the author of the change under review. In an agent workflow, use a separate reviewer context with its own reasoning; a copied author conclusion is not an independent review. A human or agent reviewer states which role it played.
+- **REV-02 — Choose a review depth proportional to risk.** Consider how hard the change is to undo and what it can damage: data loss or migration, authentication and authorization, money, external exposure, safety, broad blast radius. A high-risk change needs a deeper review path, stronger evidence and a clear rollback; a low-risk documentation change may use a shorter path but never zero scrutiny.
+- **REV-03 — Read the diff against the agreed behavior.** Open the changed files and surrounding call sites. Compare behavior with the discovery criteria, design and acceptance, not just with the author's description. Inspect boundary values, failure paths, backward compatibility, concurrency or ordering assumptions and whether tests would catch a plausible wrong implementation.
+- **REV-04 — Look for security, privacy, licensing and operational regressions.** Check how untrusted input is parsed, whether commands or queries are parameterized, what permissions or secrets are touched, what is logged or persisted and whether personal data or new external material is handled. Confirm dependencies and copied assets are licensed and attributed. Consider what alerts or operators will see in failure.
+- **REV-05 — Report findings precisely and record an evidence-based verdict.** Prioritize by impact: blocking defects first, then important risks, then optional suggestions labelled as such. For each finding give location, what goes wrong, a reproducible scenario and the smallest acceptable remedy. Record an explicit verdict using the allowed terms of the stage gate, plus residual risks or unverified areas.
 
 ## Changelog
 

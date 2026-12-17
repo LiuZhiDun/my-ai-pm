@@ -52,11 +52,11 @@ bash skills/map-retro/gates/check-artifacts.sh changes/<id>
 
 Read the detailed guide `docs/practices/universal/retro.md` when a checklist item needs examples or nuance. Apply only what fits the request; the guide is optional.
 
-- **RETRO-01 — Keep the postmortem blameless.** Describe mechanisms and conditions, not individuals; name contributing causes without judgment.
-- **RETRO-02 — Record a shared UTC timeline.** Use at least two timestamped events, mark what was known then, and separate detection from response.
-- **RETRO-03 — Convert causes into owned actions.** Give each action an owner, due date, and status; include both done and pending work where applicable.
-- **RETRO-04 — Ask what would have changed the outcome.** Capture the earliest signal and the smallest durable prevention, then test or monitor it.
-- **RETRO-05 — Hand the next cycle concrete input.** Write the next-cycle input with a reference to the postmortem and a clear decision or experiment to try first.
+- **RTR-01 — Build the record from facts and a UTC timeline.** Reconstruct what happened from logs, commits, chat decisions, alerts or other artifacts, giving times in UTC. Cover at least detection, first response, mitigation, recovery and resolution where applicable. Label anything inferred or remembered without a record as an assumption or `unverified`.
+- **RTR-02 — Keep the review blameless and systems-focused.** Describe decisions in context: what information, incentives, time pressure, interfaces or safeguards were present. Ask how the system made the outcome reasonable or hard to notice, not who is "at fault". Invite the people closest to the work and record dissenting views.
+- **RTR-03 — Find contributing causes, not one convenient root.** Trace the causal chain from trigger through enabling conditions to why detection or recovery took as long as it did. Use a technique such as repeated "what allowed this?" without forcing a single cause. Include what went well that should be preserved.
+- **RTR-04 — Give actions an owner, a date and verifiable completion.** Choose a small number of high-leverage corrective or preventive actions. For each write what will change, who owns it, a due date or next-cycle milestone, how completion will be verified and a status from evidence. Record items already done as DONE with their proof; unresolved work is TODO and goes into the next cycle.
+- **RTR-05 — Hand the next cycle something concrete.** Summarize the most important lesson, the open actions, and one specific input the next cycle can act on (a risk to test, a constraint for design, an expiring decision to revisit). Share the record with the team and update related runbooks, tests, gates, skills or docs in the same cycle when possible.
 
 ## Changelog
 

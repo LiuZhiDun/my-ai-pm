@@ -17,7 +17,7 @@ How to add or change a stage skill in this repository.
 3. Fill the seven sections: Trigger, Input, Steps, Criteria, Counter-examples, Self-check, Changelog.
 4. Add `gates/check-artifacts.sh`; it takes a change directory and exits 0 or 1.
 5. Add the skill to the README skills block; `gates/check-catalog.sh` enforces the match.
-6. Add a `Local practices` section with five or six short stage checks and a pointer to the matching guide in `docs/practices/universal/`. Add or update that guide with globally unique rule IDs and Do/Check/example fields; register new guides and packs in `docs/practices/README.md`.
+6. Add a `Local practices` section with four to six short stage checks and a pointer to the matching guide in `docs/practices/universal/`. Each check uses `- **ID — Title.**` copied from a rule in a linked guide, followed by the action or evidence to apply. Add or update that guide with globally unique rule IDs and Do/Check/example fields; register new guides and packs in `docs/practices/README.md`.
 7. Keep the skill `draft` until it has passed two real runs.
 
 ## Style
@@ -28,5 +28,5 @@ How to add or change a stage skill in this repository.
 - Register every new external link in `docs/ATTRIBUTION.md`; use short paraphrases, never long copyrighted excerpts.
 - Keep the seven standards domains (`coding`, `security`, `quality`, `privacy`, `opensource`, `design`, `crypto`) in sync across `docs/STANDARDS.md`, the design skill, the demo and the regression fixture.
 - Record every failure that taught you something in `skills/_incidents/`.
-- Practice rules are original synthesis with an owner and source note, never copied external text. Optional packs must state `pack`, `status`, `applies-when` and `source`; add a new technology pack only when its compatibility and ownership are verified.
+- Practice rules are original synthesis with an owner and source note, never copied external text. Optional packs must open with `pack`, `status`, `applies-when` and `source` bullets before the first section; add a new technology pack only when its compatibility and ownership are verified.
 - Run `bash gates/check-practices.sh` after changing guides, packs or stage practice checklists, and `bash gates/check-distribution.sh` after changing bootstrap or generated guidance. Do not edit installed copies in `~/.dsh/skills`; change `skills/` here and reinstall with `bash scripts/install-dsh-skills.sh`.

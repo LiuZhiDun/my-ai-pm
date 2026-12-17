@@ -31,17 +31,21 @@ mkpractice() {
     '- [python](packs/python.md)' \
     '- [typescript-javascript](packs/typescript-javascript.md)' \
     '- [template](packs/_template.md)' > "$r/docs/practices/README.md"
+  names=(one two three four)
   for spec in coding:CODE discover:DISC design:DES plan:PLAN build:BLD review:REV test:TEST release:REL operate:OPR retro:RTR; do
     guide=${spec%%:*}
     code=${spec##*:}
-    printf '%s\n' "# Synthetic $guide practices" '' '## Rules' '' \
-      "### $code-01 Demonstrate one practice" '' \
-      '- **Do:** Act on the stated condition.' \
-      '- **Check:** Verify the observable result.' \
-      '- **Example:** A small synthetic example.' '' \
-      '## Sources and ownership' '' \
-      'Original synthesis for this MIT repository. See [standards](../../STANDARDS.md) and [attribution](../../ATTRIBUTION.md).' \
-      > "$r/docs/practices/universal/$guide.md"
+    {
+      printf '%s\n' "# Synthetic $guide practices" '' '## Rules' ''
+      for n in 1 2 3 4; do
+        printf '%s\n' "### $code-0$n Demonstrate practice ${names[$((n - 1))]}" '' \
+          '- **Do:** Act on the stated condition.' \
+          '- **Check:** Verify the observable result.' \
+          '- **Example:** A small synthetic example.' ''
+      done
+      printf '%s\n' '## Sources and ownership' '' \
+        'Original synthesis for this MIT repository. See [standards](../../STANDARDS.md) and [attribution](../../ATTRIBUTION.md).'
+    } > "$r/docs/practices/universal/$guide.md"
   done
   printf '%s\n' '# Template' '' 'See the [practice hub](../README.md).' > "$r/docs/practices/packs/_template.md"
   for spec in python:PY typescript-javascript:TS; do
@@ -63,13 +67,22 @@ mkpractice() {
     stage=${spec%%:*}
     guide=${spec##*:}
     mkdir -p "$r/skills/$stage"
-    printf '%s\n' "# $stage" '' '## Local practices' '' \
-      "Read \`docs/practices/universal/$guide.md\` when needed." \
-      > "$r/skills/$stage/SKILL.md"
-    case "$stage" in
-      map-build|map-review)
-        printf '%s\n' 'Also read `docs/practices/universal/coding.md`.' >> "$r/skills/$stage/SKILL.md" ;;
-    esac
+    {
+      printf '%s\n' "# $stage" '' '## Local practices' '' \
+        "Read \`docs/practices/universal/$guide.md\` when needed."
+      case "$stage" in
+        map-build|map-review)
+          printf '%s\n' 'Also read `docs/practices/universal/coding.md`.' ;;
+      esac
+      case "$guide" in
+        discover) code=DISC ;; design) code=DES ;; plan) code=PLAN ;;
+        build) code=BLD ;; review) code=REV ;; test) code=TEST ;;
+        release) code=REL ;; operate) code=OPR ;; retro) code=RTR ;;
+      esac
+      for n in 1 2 3 4; do
+        printf '%s\n' "- **$code-0$n — Demonstrate practice ${names[$((n - 1))]}.** Act on the stated condition."
+      done
+    } > "$r/skills/$stage/SKILL.md"
   done
 }
 
@@ -369,6 +382,38 @@ expect_practice_fail "practice under-specified rule rejected" E_PRACTICE_RULE "$
 d="$tmp_all/practice-link"; mkpractice "$d"
 sed -i 's#../../ATTRIBUTION.md#../../MISSING.md#' "$d/docs/practices/universal/coding.md"
 expect_practice_fail "practice unresolved relative link rejected" E_LINK "$d"
+
+d="$tmp_all/practice-skill-title"; mkpractice "$d"
+sed -i 's/Demonstrate practice one/Different practice one/' "$d/skills/map-test/SKILL.md"
+expect_practice_fail "practice skill check must match its guide rule title" E_PRACTICE_ID "$d"
+
+d="$tmp_all/practice-skill-pointer"; mkpractice "$d"
+printf '%s\n' '# map-test' '' 'This prose names docs/practices/universal/test.md.' '' '## Local practices' '' 'No checks yet.' > "$d/skills/map-test/SKILL.md"
+expect_practice_fail "practice guide pointer and checks must live in Local practices" E_PRACTICE_INDEX "$d"
+
+d="$tmp_all/practice-reference-link"; mkpractice "$d"
+printf '\n[broken][ref]\n\n[ref]: ../../MISSING-REF.md\n' >> "$d/docs/practices/universal/coding.md"
+expect_practice_fail "practice unresolved reference-style link rejected" E_LINK "$d"
+
+d="$tmp_all/practice-pack-placement"; mkpractice "$d"
+awk '
+  /^- pack: / { pack=$0; next }
+  /^- status: / { status=$0; next }
+  /^- applies-when: / { applies=$0; next }
+  /^- source: / { source=$0; next }
+  /^## Rules$/ { print; print pack; print status; print applies; print source; next }
+  { print }
+' "$d/docs/practices/packs/python.md" > "$tmp_all/python-reordered.md"
+mv "$tmp_all/python-reordered.md" "$d/docs/practices/packs/python.md"
+expect_practice_fail "practice pack metadata must precede the first section" E_PRACTICE_PACK "$d"
+
+d="$tmp_all/practice-ownership-space"; mkpractice "$d"
+sed -i 's/^## Sources and ownership$/## Sources and ownership /' "$d/docs/practices/universal/discover.md"
+if out=$(bash gates/check-practices.sh --root "$d" 2>&1); then
+  ok "practice ownership heading tolerates trailing whitespace"
+else
+  bad "practice ownership heading tolerates trailing whitespace ($out)"
+fi
 
 stale_id="zz-regression-$(date +%s)"
 mkdir -p "changes/$stale_id/map-design"

@@ -50,11 +50,11 @@ bash skills/map-test/gates/check-artifacts.sh changes/<id>
 
 Read the detailed guide `docs/practices/universal/test.md` when a checklist item needs examples or nuance. Apply only what fits the request; the guide is optional. Read a technology pack selected in design only when the tested work touches that stack.
 
-- **TEST-01 — Start from the acceptance criterion.** Map every discovery criterion and plan acceptance to at least one case; add a case only for a stated risk, not to inflate a count.
-- **TEST-02 — Cover behavior at two levels.** Include a unit case for logic or a boundary and an end-to-end case for the main user path, including expected failure handling.
-- **TEST-03 — Keep proof reproducible and isolated.** Run offline with a temporary home and injected clock where time matters; record the exact command and real output.
-- **TEST-04 — Prove every regression.** Show the same case failing before the fix and passing after; do not claim either state without evidence.
-- **TEST-05 — End with green evidence.** Attach a real machine-readable report with zero failures and errors, and note anything not covered rather than hiding it.
+- **TEST-01 — Derive cases from agreed criteria and keep a trace.** Before choosing tools, list the discovery success criteria, design constraints and story acceptance that need evidence. Map each to one or more concrete cases or explain why it is verified another way. Include unit, integration and end-to-end levels where each adds distinct confidence.
+- **TEST-02 — Test at the cheapest level that gives real confidence.** Use focused unit tests for pure rules and edge cases, integration tests for real boundaries such as file systems or CLI-to-script contracts, and end-to-end tests for critical journeys. Avoid duplicating the same assertion at every level. A fake should preserve the contract of what it replaces, especially for failures.
+- **TEST-03 — Make each case isolated, deterministic and offline.** Create a fresh temporary directory or home per test, inject fixed clocks or randomness, use synthetic fixtures and clean up. Do not depend on a developer's real home, global installed state, test order, current network or wall-clock timing. If the system under test can reach the network, block or fake it in tests.
+- **TEST-04 — Cover boundaries, error paths and the absent case.** Test empty, missing, minimum, maximum, malformed, duplicate, partially written, timeout and permission-denied inputs as relevant. Assert the specific error code or observable recovery, not merely "it failed". For each bug fix include a case that fails before and passes after; for validation include a valid control so a checker that rejects everything cannot pass.
+- **TEST-05 — Report what actually ran and never hide a gap.** Run the exact suite command on the final tree after the last relevant edit. Record environment, date, pass/fail counts and known skips, and emit a real machine-readable JUnit XML file from actual results. Keep flaky retries visible rather than rerunning until green and reporting only the last attempt.
 
 ## Changelog
 

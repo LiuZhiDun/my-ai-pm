@@ -55,11 +55,10 @@ bash skills/map-discover/gates/check-artifacts.sh changes/<id>
 
 Read the detailed guide `docs/practices/universal/discover.md` when a checklist item needs examples or nuance. Apply only what fits the request; the guide is optional.
 
-- **DISC-01 — Name the person and the moment.** Write the customer as a role in a context and the trigger that brings them here; avoid a demographic or "everyone".
-- **DISC-02 — Observe the workaround.** Describe what the customer does today, what it costs, and at least two alternatives including doing nothing.
-- **DISC-03 — Separate evidence from assumption.** Link each claim that a reviewer can open or label it `unverified`; never invent a quote, ticket, metric, or interview.
-- **DISC-04 — State a falsifiable outcome.** Give a measurable success criterion with its baseline and target, and name how `map-test` could check it.
-- **DISC-05 — Set a short non-goals list.** Say what this change will not solve or whom it will not serve, then note the riskiest assumption to revisit first.
+- **DISC-01 — Name the customer and the moment of need.** Identify who experiences the problem, what triggers it and what they do today instead. Use a real role or segment, not "everyone". State the workaround and its cost without assuming the proposed product is the only option.
+- **DISC-02 — Describe the observable problem, not a preferred feature.** State the symptom, its frequency or scale and its impact on the customer. Keep implementation ideas out of the problem statement; record them later as alternatives in design. Separate the trigger event from the recurring workaround.
+- **DISC-03 — Separate evidence from assumptions.** Attach a source to every factual claim: an observation, support quote, log excerpt, measured baseline or existing research registered in `docs/ATTRIBUTION.md`. If you only have an assumption, write `unverified` and say how you would check it. Never invent a quote, number or citation.
+- **DISC-04 — Write success as an observable change and name what is out of scope.** Define one or two outcome measures with baseline, target and observation window (for example, time, error rate, task completion). Combine a leading behavior measure with a guard metric when a target could be gamed. List explicit non-goals that a reasonable reader might otherwise assume are included.
 
 ## Changelog
 

@@ -55,12 +55,11 @@ bash skills/map-design/gates/check-artifacts.sh changes/<id>
 
 Read the detailed guide `docs/practices/universal/design.md` when a checklist item needs examples or nuance. Apply only what fits the request; the guide is optional.
 
-- **DES-01 — Stay inside one clear boundary.** Reuse the problem statement's customer and success criterion, and keep non-goals visible in every alternative.
-- **DES-02 — Compare at least two roads.** Describe each option's cost, risk, rejected reason, and what would reverse the decision; include "do less or defer".
-- **DES-03 — Pick the simplest sufficient mechanism.** Prefer an existing repository capability over a new dependency and name the operational cost of each added component.
-- **DES-04 — Treat cross-cutting concerns as design inputs.** Name misuse, data exposure, performance, accessibility, failure handling, and rollback as applicable instead of "none".
-- **DES-05 — Negotiate the rules before code.** Decide coding, security, quality, privacy, open-source, design, and crypto obligations explicitly; in cross-cutting concerns write `Practice packs: <ids or none>. <reason>` and load a selected pack only when its stack is touched.
-- **DES-06 — Freeze only decisions worth it.** Record each costly-to-reverse choice as an ADR with context, decision, alternatives, consequences, and status; defer reversible details.
+- **DES-01 — Bound the system and trace its data and trust boundaries.** State the inputs, outputs, stored data, external dependencies and who may supply each input. Mark where untrusted data crosses into trusted processing. Name invariants that must remain true under failure and what a partial failure may leave behind.
+- **DES-02 — Compare real alternatives and their costs.** Include at least two viable options, including the simplest option that could work and "do nothing" when relevant. Compare them on the constraints that matter: complexity, operability, migration, performance, security, accessibility, team familiarity and reversibility. Explain why the chosen option loses on some axis and still wins overall.
+- **DES-03 — Record long-lived choices as ADRs.** Use an ADR for a decision that is costly to reverse, shapes interfaces or data, or excludes plausible alternatives. Write context, the decision, and both positive and negative consequences. Keep accepted ADRs as history; supersede with a new one rather than quietly rewriting the old rationale.
+- **DES-04 — Make cross-cutting concerns specific and choose packs deliberately.** Under Cross-cutting concerns address only those that materially affect this change: security and privacy, performance, accessibility, compatibility and migration, observability, operability, legal/attribution and rollback. Give a concrete control or say why it does not apply. Add `Practice packs: <ids or none>. <reason>` using the optional technology packs described in `docs/practices/README.md`.
+- **DES-05 — Select standards honestly and check the official source.** For each of the seven domains decide whether the change touches it. A `yes` names the concrete standard, control or repository gate and how it will be evidenced; a `no` gives a real reason it does not apply. When unsure whether personal data or cryptography is involved, assess it explicitly instead of defaulting to `no`.
 
 ## Changelog
 
