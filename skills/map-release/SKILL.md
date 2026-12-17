@@ -46,7 +46,18 @@ Engineering standards baseline: see `docs/STANDARDS.md` — selected in `map-des
 bash skills/map-release/gates/check-artifacts.sh changes/<id>
 ```
 
+## Local practices
+
+Read the detailed guide `docs/practices/universal/release.md` when a checklist item needs examples or nuance. Apply only what fits the request; the guide is optional.
+
+- **REL-01 — Choose the version by impact.** Record why the bump is major, minor, or patch; release only when the change is verified.
+- **REL-02 — Keep changelog and version in one release commit.** Update active doc headers and the change's changelog together; never backdate a release.
+- **REL-03 — Make the canary measurable before exposure.** State percentage, duration, metric, threshold, and who watches it; define the rollback trigger before shipping.
+- **REL-04 — Make rollback concrete.** Name the action, the owner, and how state or data returns safely; "revert if it breaks" is not a plan.
+- **REL-05 — Close the loop.** Stop the rollout on a threshold breach and record the decision, then hand the verified release state to operations or archive evidence as appropriate.
+
 ## Changelog
 
 - 2026-12-13 created.
 - 2026-12-14 renamed from 07-release.
+- 2026-12-17 linked the detailed local practices guide and stage checklist.

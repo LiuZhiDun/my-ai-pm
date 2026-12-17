@@ -47,7 +47,18 @@ Engineering standards baseline: see `docs/STANDARDS.md` — selected in `map-des
 bash skills/map-plan/gates/check-artifacts.sh changes/<id>
 ```
 
+## Local practices
+
+Read the detailed guide `docs/practices/universal/plan.md` when a checklist item needs examples or nuance. Apply only what fits the request; the guide is optional.
+
+- **PLAN-01 — Make each story independently decidable.** A reviewer must be able to see when it is done from its acceptance checks and evidence, not from progress language.
+- **PLAN-02 — Put a real range on work.** Give the estimate, its basis, and what would change it; split stories larger than fourteen days.
+- **PLAN-03 — Cut vertical slices.** Each story should cross the layers needed for observable value, include its checks, and leave the default branch usable.
+- **PLAN-04 — Order by unknowns and dependencies.** Pull forward the riskiest assumption, list blockers, and record what is deliberately deferred.
+- **PLAN-05 — Anchor milestones to dates and gates.** Give every milestone a date and the gate or decision it unlocks, tied to accepted ADRs where relevant.
+
 ## Changelog
 
 - 2026-12-13 created.
 - 2026-12-14 renamed from 03-plan.
+- 2026-12-17 linked the detailed local practices guide and stage checklist.

@@ -29,6 +29,7 @@ Engineering standards baseline: see `docs/STANDARDS.md` — selected in `map-des
 5. List cross-cutting concerns: security, privacy, performance, rollback.
 6. Add a `## Standards baseline` section with one `- domain | yes|no | standard | reason` row for each of the seven domains in `docs/STANDARDS.md`: `coding`, `security`, `quality`, `privacy`, `opensource`, `design`, `crypto`.
 7. Record every irreversible decision as an ADR under `map-design/adr/NNNN-*.md`.
+8. For each technology this change touches, choose whether to load an optional pack from `docs/practices/packs/`; record the pack id or why none applies, and name the checks it adds to the approach.
 
 ## Criteria
 
@@ -50,8 +51,20 @@ Engineering standards baseline: see `docs/STANDARDS.md` — selected in `map-des
 bash skills/map-design/gates/check-artifacts.sh changes/<id>
 ```
 
+## Local practices
+
+Read the detailed guide `docs/practices/universal/design.md` when a checklist item needs examples or nuance. Apply only what fits the request; the guide is optional.
+
+- **DES-01 — Stay inside one clear boundary.** Reuse the problem statement's customer and success criterion, and keep non-goals visible in every alternative.
+- **DES-02 — Compare at least two roads.** Describe each option's cost, risk, rejected reason, and what would reverse the decision; include "do less or defer".
+- **DES-03 — Pick the simplest sufficient mechanism.** Prefer an existing repository capability over a new dependency and name the operational cost of each added component.
+- **DES-04 — Treat cross-cutting concerns as design inputs.** Name misuse, data exposure, performance, accessibility, failure handling, and rollback as applicable instead of "none".
+- **DES-05 — Negotiate the rules before code.** Decide coding, security, quality, privacy, open-source, design, and crypto obligations explicitly; choose an optional stack pack in design, not by silent assumption.
+- **DES-06 — Freeze only decisions worth it.** Record each costly-to-reverse choice as an ADR with context, decision, alternatives, consequences, and status; defer reversible details.
+
 ## Changelog
 
 - 2026-12-13 created.
 - 2026-12-14 renamed from 02-design.
 - 2026-12-16 added the seven-domain standards baseline and `E_STANDARD`.
+- 2026-12-17 added optional stack pack selection and a local design checklist.

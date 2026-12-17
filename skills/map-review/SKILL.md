@@ -49,8 +49,20 @@ Engineering standards baseline: see `docs/STANDARDS.md` — selected in `map-des
 bash skills/map-review/gates/check-artifacts.sh changes/<id>
 ```
 
+## Local practices
+
+Read `docs/practices/universal/coding.md` for the shared review lens and `docs/practices/universal/review.md` for the detailed checklist when needed. Check any stack pack chosen in design only where it applies; project conventions take precedence.
+
+- **REV-01 — Keep author and approver distinct.** The reviewer must not be the author; high-risk work names two distinct reviewers.
+- **REV-02 — Read the diff against intent.** Check the logical slices, touched contract, tests, docs, and rollout against the discovery criteria and accepted ADRs.
+- **REV-03 — Look for concrete failure modes.** Name the input, boundary, concurrency, security, privacy, or compatibility case that breaks and the evidence it was considered.
+- **REV-04 — Separate facts from assumptions.** Say what you ran or read and what you did not verify; do not approve silent gaps.
+- **REV-05 — Make findings actionable.** Give file and line, impact, and a suggested direction; record `changes-requested` until fixed and re-reviewed.
+- **REV-06 — Keep feedback blameless.** Critique the change, not the person; record a clear verdict that matches the evidence.
+
 ## Changelog
 
 - 2026-12-13 created.
 - 2026-12-14 renamed from 05-review.
 - 2026-12-16 reminded reviewers to check the design standards baseline.
+- 2026-12-17 added local review practices and coding baseline guidance.

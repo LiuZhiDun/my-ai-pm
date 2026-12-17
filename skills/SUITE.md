@@ -11,6 +11,7 @@ Engineering standards baseline: see `docs/STANDARDS.md` — selected in `map-des
 
 3. Run `bash bin/lifecycle.sh status` and load **only** the skill for the reported stage; never load all nine at once.
 4. Load `_shared/gate-lib.sh` only when reading or changing a gate.
+5. The stage skill's `Local practices` section names the detailed guide under `docs/practices/universal/`. Load the optional technology packs from `docs/practices/packs/` only when `map-design` selected one for the change and the current work touches that stack; the project's configured tools and stricter project conventions take precedence.
 
 ## Stage index
 

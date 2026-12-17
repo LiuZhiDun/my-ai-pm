@@ -45,7 +45,18 @@ Engineering standards baseline: see `docs/STANDARDS.md` — selected in `map-des
 bash skills/map-operate/gates/check-artifacts.sh changes/<id>
 ```
 
+## Local practices
+
+Read the detailed guide `docs/practices/universal/operate.md` when a checklist item needs examples or nuance. Apply only what fits the request; the guide is optional.
+
+- **OPS-01 — Write the SLI as a fraction of real events.** Include numerator, denominator, target, and window so the error rate can be computed from the same events.
+- **OPS-02 — Turn the error budget into a policy.** Say when releases freeze, who decides, how the decision escalates, and when the policy is reviewed.
+- **OPS-03 — Give every alert a runbook.** Each alert names its condition and the steps to triage and mitigate; an alert without an owner or path is undone work.
+- **OPS-04 — Separate detection from response.** State how the team notices, how fast, and what they do when the alert fires or users report a problem.
+- **OPS-05 — Follow the runbook during an incident.** Stabilize first, record the timeline in UTC, and keep unverified hypotheses labeled as such.
+
 ## Changelog
 
 - 2026-12-13 created.
 - 2026-12-14 renamed from 08-operate.
+- 2026-12-17 linked the detailed local practices guide and stage checklist.

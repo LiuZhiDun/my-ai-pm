@@ -46,7 +46,18 @@ Engineering standards baseline: see `docs/STANDARDS.md` — selected in `map-des
 bash skills/map-test/gates/check-artifacts.sh changes/<id>
 ```
 
+## Local practices
+
+Read the detailed guide `docs/practices/universal/test.md` when a checklist item needs examples or nuance. Apply only what fits the request; the guide is optional.
+
+- **TEST-01 — Start from the acceptance criterion.** Map every discovery criterion and plan acceptance to at least one case; add a case only for a stated risk, not to inflate a count.
+- **TEST-02 — Cover behavior at two levels.** Include a unit case for logic or a boundary and an end-to-end case for the main user path, including expected failure handling.
+- **TEST-03 — Keep proof reproducible and isolated.** Run offline with a temporary home and injected clock where time matters; record the exact command and real output.
+- **TEST-04 — Prove every regression.** Show the same case failing before the fix and passing after; do not claim either state without evidence.
+- **TEST-05 — End with green evidence.** Attach a real machine-readable report with zero failures and errors, and note anything not covered rather than hiding it.
+
 ## Changelog
 
 - 2026-12-13 created.
 - 2026-12-14 renamed from 06-test.
+- 2026-12-17 linked the detailed local practices guide and stage checklist.

@@ -44,6 +44,10 @@ Engineering standards baseline: see `docs/STANDARDS.md` — selected in `map-des
 bash skills/map-name/gates/check-artifacts.sh changes/<id>
 ```
 
+## Local practices
+
+Link the relevant detailed guide under `docs/practices/universal/` for the stage this skill owns. Add four to six short stage-specific checks named with a stable prefix such as `NEW-01`. Keep the checklist actionable and consistent with the detailed guide; do not paste the guide into this skill.
+
 ## Changelog
 
 - YYYY-MM-DD created.

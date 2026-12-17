@@ -51,7 +51,18 @@ Engineering standards baseline: see `docs/STANDARDS.md` — selected in `map-des
 bash skills/map-discover/gates/check-artifacts.sh changes/<id>
 ```
 
+## Local practices
+
+Read the detailed guide `docs/practices/universal/discover.md` when a checklist item needs examples or nuance. Apply only what fits the request; the guide is optional.
+
+- **DISC-01 — Name the person and the moment.** Write the customer as a role in a context and the trigger that brings them here; avoid a demographic or "everyone".
+- **DISC-02 — Observe the workaround.** Describe what the customer does today, what it costs, and at least two alternatives including doing nothing.
+- **DISC-03 — Separate evidence from assumption.** Link each claim that a reviewer can open or label it `unverified`; never invent a quote, ticket, metric, or interview.
+- **DISC-04 — State a falsifiable outcome.** Give a measurable success criterion with its baseline and target, and name how `map-test` could check it.
+- **DISC-05 — Set a short non-goals list.** Say what this change will not solve or whom it will not serve, then note the riskiest assumption to revisit first.
+
 ## Changelog
 
 - 2026-12-13 created.
 - 2026-12-14 renamed from 01-discover.
+- 2026-12-17 linked the detailed local practices guide and stage checklist.

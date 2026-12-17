@@ -46,7 +46,19 @@ Engineering standards baseline: see `docs/STANDARDS.md` — selected in `map-des
 bash skills/map-build/gates/check-artifacts.sh changes/<id>
 ```
 
+## Local practices
+
+Read `docs/practices/universal/build.md` for the build checklist and `docs/practices/universal/coding.md` for the stack-neutral coding baseline when a rule needs context. Apply the selected optional stack packs only where they fit. The project's existing conventions take precedence.
+
+- **BLD-01 — Slice by one logical change.** Keep each commit reviewable and rollback-able, with its tests and documentation; do not mix unrelated cleanup into a feature or fix.
+- **BLD-02 — Protect data and state.** Keep versioned state changes schemaVersion-bumped, migratable, backed up, and fail-closed on migration error.
+- **BLD-03 — Use stable errors and honest proof.** Errors carry stable `E_*` codes that say what happened and how to fix it; never present an unrun check or unverified claim as evidence.
+- **BLD-04 — Review your diff before committing.** Remove generated files, logs, secrets, scratch notes, and editor settings; run `git diff --check` and the relevant gates.
+- **BLD-05 — Record reproducible evidence.** Note the commit or `HEAD`, the actual build and test commands, and the lockfile path or `none`; never invent a lockfile.
+- **BLD-06 — Write for the next person.** Use Conventional Commits, plain user-facing language, and update current docs and plans as part of the same change.
+
 ## Changelog
 
 - 2026-12-13 created.
 - 2026-12-14 renamed from 04-build.
+- 2026-12-17 added the local build checklist, coding baseline, and optional pack guidance.
