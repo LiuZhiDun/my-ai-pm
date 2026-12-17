@@ -395,6 +395,26 @@ d="$tmp_all/practice-reference-link"; mkpractice "$d"
 printf '\n[broken][ref]\n\n[ref]: ../../MISSING-REF.md\n' >> "$d/docs/practices/universal/coding.md"
 expect_practice_fail "practice unresolved reference-style link rejected" E_LINK "$d"
 
+d="$tmp_all/practice-link-diagnostic"; mkpractice "$d"
+sed -i 's#../../ATTRIBUTION.md#../../MISSING.md#' "$d/docs/practices/universal/coding.md"
+if out=$(bash gates/check-practices.sh --root "$d" 2>&1); then
+  bad "practice link failure names a root-relative path (unexpectedly passed)"
+else
+  case "$out" in
+    *"FAIL [E_LINK] docs/practices/universal/coding.md "*"$d"*) bad "practice link failure names a root-relative path (leaked absolute path: $out)" ;;
+    *"FAIL [E_LINK] docs/practices/universal/coding.md "*) ok "practice link failure names a root-relative path" ;;
+    *) bad "practice link failure names a root-relative path (got: $out)" ;;
+  esac
+fi
+
+d="$tmp_all/practice-footnote"; mkpractice "$d"
+printf '\nA note.[^1]\n\n[^1]: Footnote text, not a link target.\n' >> "$d/docs/practices/universal/coding.md"
+if out=$(bash gates/check-practices.sh --root "$d" 2>&1); then
+  ok "practice footnote definition is not a link target"
+else
+  bad "practice footnote definition is not a link target ($out)"
+fi
+
 d="$tmp_all/practice-pack-placement"; mkpractice "$d"
 awk '
   /^- pack: / { pack=$0; next }

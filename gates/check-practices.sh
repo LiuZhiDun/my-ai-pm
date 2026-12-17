@@ -254,15 +254,15 @@ done
 # Every relative inline or reference-definition Markdown link in the library
 # and stage skills must land on a file.
 check_link_target() {
-  target=$1
-  rel=$2
+  local target=$1 file=$2 rel
+  rel=${file#"$root/"}
   case "$target" in
     ''|'#'*|'/'*|http://*|https://*|mailto:*) return 0 ;;
   esac
   path=${target%%#*}
   path=${path%%\?*}
   [ -n "$path" ] || return 0
-  candidate="$(dirname "$2")/$path"
+  candidate="$(dirname "$file")/$path"
   if [ ! -f "$candidate" ]; then
     err E_LINK "$rel links to '$target', but that relative path does not resolve to a file; fix the link or add the target"
   fi
@@ -281,6 +281,8 @@ resolve_link() {
     check_link_target "$target" "$f"
   done < <(grep -oE '\[[^]]*\]\([^)]*\)' "$f" || true)
   while IFS= read -r raw; do
+    label=${raw%%]:*}
+    case "$label" in *'[^'*) continue ;; esac
     target=${raw#*\]:}
     target=${target#"${target%%[![:space:]]*}"}
     if [[ "$target" == '<'* ]]; then
